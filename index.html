@@ -199,6 +199,10 @@ html.noflow .fl{animation:none}
   <div class="field" id="f-user" style="display:none"><label for="a-user">Username</label><input type="text" id="a-user" placeholder="e.g. mama_jones" autocomplete="username"></div>
   <div class="field"><label for="a-pass">Password</label><input type="password" id="a-pass" placeholder="Your password" autocomplete="current-password"></div>
   <div style="text-align:right;margin:-8px 0 12px" id="f-forgot"><span id="open-forgot" style="font-size:13px;color:var(--t2);cursor:pointer;text-decoration:underline">Forgot password?</span></div>
+  <label class="setrow" for="a-remember" style="padding:10px 0;margin-bottom:6px">
+    <span><b style="font-size:15px">Remember me</b><small>Stay signed in on this device.</small></span>
+    <input type="checkbox" class="switch" id="a-remember" role="switch" checked>
+  </label>
   <button class="btn" id="a-btn">Sign in</button>
   <div class="link" id="a-toggle">No account? <span>Create one</span></div>
 </div></div>
@@ -350,7 +354,13 @@ html.noflow .fl{animation:none}
 const SB_URL='https://unbqqbgsodhhywxlygfu.supabase.co';
 const SB_KEY='sb_publishable_2BQ2SamvwywGm5a8pdJQfw_1jpFWznA';
 const $=id=>document.getElementById(id);
-const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const SESSK=['bk_access','bk_refresh','bk_user','bk_books'];
+const remembered=()=>{try{return localStorage.getItem('bk_remember')!=='0'}catch(e){return true}};
+const store={
+  get:k=>{try{if(SESSK.includes(k)){const v=sessionStorage.getItem(k);if(v!==null)return v}return localStorage.getItem(k)}catch(e){return null}},
+  set:(k,v)=>{try{if(SESSK.includes(k)&&!remembered()){sessionStorage.setItem(k,v);localStorage.removeItem(k)}else localStorage.setItem(k,v)}catch(e){}},
+  del:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch(e){}}
+};
 // Small IndexedDB key-value store for book details (works offline)
 const idb={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const q=indexedDB.open('bookshelf',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}))},
   async get(k){try{const d=await this.open();return await new Promise((res,rej)=>{const r=d.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){return undefined}},
@@ -466,6 +476,8 @@ async function submitAuth(){
     const r=signUp?await authCall('signup',{email,password:pw,data:{username:name}}):await authCall('token?grant_type=password',{email,password:pw});
     if(!r.ok)throw new Error(errText(r.data,signUp?'Sign up failed.':'Wrong email or password.'));
     if(!r.data.access_token){msg('auth-msg','Account created. Check your email to verify it, then sign in.',true);return}
+    try{localStorage.setItem('bk_remember',$('a-remember').checked?'1':'0')}catch(e){}
+    if(!$('a-remember').checked)SESSK.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
     saveSession(r.data);await enter(r.data.user);
   }catch(e){msg('auth-msg',e.message)}finally{b.disabled=false}
 }
@@ -491,13 +503,13 @@ async function enter(u,offline){
   if(!offline){
     const r=await api('/rest/v1/books?select=*&order=created_at.asc',{quiet:true});
     if(r.ok){books=normBooks(r.data||[]);booksLoaded=true;if(cached)renderAll();else finish()}
-    else if(!cached){finish();$('count').textContent=r.status===0?'You are offline, and no books are saved on this device yet.':'Could not load your books. Check that the books table exists.'}
+    else if(!cached){finish();$('count').textContent=r.status===0?'You are offline, and no books are saved on this device yet.':'Could not load your books (error '+r.status+'). Try signing out and back in.'}
     else if(r.status===0)toast('Offline. Showing your saved books.');
   }else if(!cached){finish();$('count').textContent='You are offline, and no books are saved on this device yet.'}
   else toast('Offline. Showing your saved books.');
   warmCovers();
 }
-function signOut(){store.del('bk_access');store.del('bk_refresh');store.del(SKEY);store.del('bk_user');store.del('bk_books');store.del('bk_sdirty');booksLoaded=false;settings=normSettings(null);applyPrefs();user=null;books=[];$('app').style.display='none';$('a-pass').value='';$('q').value='';show('auth',true)}
+function signOut(){store.del('bk_access');store.del('bk_refresh');store.del(SKEY);store.del('bk_user');store.del('bk_books');store.del('bk_sdirty');booksLoaded=false;settings=normSettings(null);applyPrefs();user=null;books=[];$('app').style.display='none';$('a-pass').value='';$('q').value='';$('a-remember').checked=remembered();show('auth',true)}
 
 // Forgot / reset password
 async function sendReset(){
@@ -529,7 +541,7 @@ function withTimeout(url,ms){
 }
 async function olFetch(params,limit){
   const u=new URLSearchParams({...params,limit:String(limit),fields:FIELDS});
-  const r=await withTimeout(OL+'/search.json?'+u,9000);
+  const r=await withTimeout(OL+'/search.json?'+u,8000);
   if(!r.ok)throw new Error('Open Library '+r.status);
   return (await r.json()).docs||[];
 }
@@ -537,7 +549,7 @@ async function olFetch(params,limit){
 async function gbFetch(params,limit){
   const q=params.q||[params.title?'intitle:'+params.title:'',params.author?'inauthor:'+params.author:''].filter(Boolean).join(' ');
   const u=new URLSearchParams({q,maxResults:String(Math.min(limit,20)),printType:'books'});
-  const r=await withTimeout('https://www.googleapis.com/books/v1/volumes?'+u,9000);
+  const r=await withTimeout('https://www.googleapis.com/books/v1/volumes?'+u,6000);
   if(!r.ok)throw new Error('Google Books '+r.status);
   const items=(await r.json()).items||[];
   return items.map(v=>{
@@ -553,9 +565,27 @@ async function gbFetch(params,limit){
     };
   });
 }
-async function olSearch(params,limit){
-  try{return await olFetch(params,limit)}
-  catch(e){console.warn('Open Library failed, trying Google Books:',e);return await gbFetch(params,limit)}
+// Ask Open Library and Google Books at the same time; whichever answers first with results wins.
+// (Open Library is often very slow, Google Books is usually under a second.) Results are cached.
+const searchCache=new Map();
+function olSearch(params,limit){
+  const key=JSON.stringify(params)+'|'+limit;
+  if(searchCache.has(key))return searchCache.get(key);
+  const p=new Promise((resolve,reject)=>{
+    let left=2,errs=0,settled=false;
+    const fin=(docs,err)=>{
+      if(settled)return;
+      if(docs&&docs.length){settled=true;return resolve(docs)}
+      if(err)errs++;
+      if(--left===0){settled=true;errs===2?reject(new Error('Book search unavailable')):resolve([])}
+    };
+    gbFetch(params,limit).then(d=>fin(d),e=>fin(null,e));
+    olFetch(params,limit).then(d=>fin(d),e=>fin(null,e));
+  });
+  searchCache.set(key,p);
+  if(searchCache.size>60)searchCache.delete(searchCache.keys().next().value);
+  p.catch(()=>searchCache.delete(key));
+  return p;
 }
 async function workDesc(d){
   if(d.description)return descText(d.description);
@@ -574,7 +604,8 @@ function fetchDoc(b){
     let docs=await olSearch({title:b.title,author:b.author},5);
     if(!docs.length)docs=await olSearch({q:b.title+' '+b.author},5);
     const nt=norm(b.title);
-    return docs.find(d=>norm(d.title)===nt&&d.cover_i)||docs.find(d=>norm(d.title)===nt)||docs.find(d=>d.cover_i)||docs[0]||null;
+    const hc=d=>d.cover_i||d.cover_url;
+    return docs.find(d=>norm(d.title)===nt&&hc(d))||docs.find(d=>norm(d.title)===nt)||docs.find(hc)||docs[0]||null;
   })();
   docP[b.id]=p;p.catch(()=>{delete docP[b.id]});return p;
 }
@@ -807,7 +838,7 @@ function onlineSearch(){
         box.appendChild(r);
       });
     }catch(e){console.error(e);if(seq===sSeq){box.textContent='';box.appendChild(el('p','note','Could not reach the book search right now. Check your connection and try again.'))}}
-  },300);
+  },200);
 }
 
 // ---- Book detail with cover + full info ----
