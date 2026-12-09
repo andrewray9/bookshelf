@@ -2,80 +2,190 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1c1a" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+<link rel="apple-touch-icon" href="assets/logo.jpg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bookshelf">
 <title>My Bookshelf</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#fff;--bg2:#f5f4f0;--bg3:#eeede9;--t1:#1a1a18;--t2:#6b6a66;--t3:#a8a7a3;--b2:rgba(0,0,0,.3);--b3:rgba(0,0,0,.15);--r:8px;--rl:12px;
---red-bg:#FCEBEB;--red-border:#F7C1C1;--red-text:#A32D2D;--green-bg:#EAF3DE;--green-border:#C0DD97;--green-text:#27500A;--wood:#8a5a34;--wood2:#6e4524}
-@media(prefers-color-scheme:dark){:root{--bg:#1c1c1a;--bg2:#252523;--bg3:#2e2e2b;--t1:#f0efe9;--t2:#9e9d98;--t3:#5a5955;--b2:rgba(255,255,255,.3);--b3:rgba(255,255,255,.12);
---red-bg:#2e1010;--red-border:#8b2020;--red-text:#f47272;--green-bg:#1a2e10;--green-border:#3B6D11;--green-text:#9fd870;--wood:#5c3b20;--wood2:#472d18}}
-html{background:var(--bg3)}
-body{min-height:100dvh;color:var(--t1);font-family:'DM Sans',sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-button,input,select{font-family:inherit}
+:root{--bg:#fff;--bg2:#f4f4f2;--bg3:#ebebeb;--t1:#161616;--t2:#6b6a66;--t3:#9a9994;--b2:rgba(0,0,0,.3);--b3:rgba(0,0,0,.14);--r:8px;--rl:14px;
+--btn:#555;--btn-t:#fff;--red-bg:#FCEBEB;--red-border:#F7C1C1;--red-text:#A32D2D;--green-bg:#EAF3DE;--green-border:#C0DD97;--green-text:#27500A}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1a;--bg2:#252523;--bg3:#2a2a28;--t1:#f0efe9;--t2:#9e9d98;--t3:#6a6965;--b2:rgba(255,255,255,.3);--b3:rgba(255,255,255,.14);
+--btn:#d6d5d0;--btn-t:#161616;--red-bg:#2e1010;--red-border:#8b2020;--red-text:#f47272;--green-bg:#1a2e10;--green-border:#3B6D11;--green-text:#9fd870}}
+html{background:var(--bg);-webkit-text-size-adjust:100%;touch-action:pan-x pan-y;overflow-x:hidden}
+body{overflow-x:hidden;min-height:100dvh;color:var(--t1);font-family:'Mulish',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+
+/* ---------- overlays / cards ---------- */
 .overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:1rem}
-.card{background:var(--bg);border:.5px solid var(--b3);border-radius:var(--rl);padding:2.5rem 2rem;width:100%;max-width:380px;max-height:92dvh;overflow-y:auto}
-.card.wide{max-width:520px;padding:2rem}
-.card h1{font-family:'Playfair Display',serif;font-size:26px;margin-bottom:4px}
-.sub{font-size:13px;color:var(--t2);margin-bottom:1.5rem}
-.field{margin-bottom:14px}.field label{display:block;font-size:12px;font-weight:500;color:var(--t2);margin-bottom:5px}
-.field input,.field select{width:100%;padding:9px 13px;border:.5px solid var(--b2);border-radius:var(--r);background:var(--bg2);color:var(--t1);font-size:14px}
+.card{background:var(--bg);border:.5px solid var(--b3);border-radius:var(--rl);padding:2rem 1.5rem;width:100%;max-width:400px;max-height:92dvh;overflow-y:auto}
+.card.wide{max-width:520px}
+.card h1{font-size:26px;font-weight:800;margin-bottom:4px;letter-spacing:-.3px}
+.sub{font-size:14px;color:var(--t2);margin-bottom:1.25rem}
+.field{margin-bottom:14px}.field label{display:block;font-size:12px;font-weight:700;color:var(--t2);margin-bottom:5px}
+.field input,.field select{width:100%;padding:11px 13px;border:.5px solid var(--b2);border-radius:var(--r);background:var(--bg2);color:var(--t1);font-size:16px}
 .field input:focus,.field select:focus{outline:2px solid var(--t2);outline-offset:1px;background:var(--bg)}
-.btn{width:100%;padding:10px;background:var(--t1);color:var(--bg);border:none;border-radius:var(--r);font-size:14px;font-weight:500;cursor:pointer;margin-top:6px}
-.btn:disabled{opacity:.45;cursor:not-allowed}.btn.ghost{background:var(--bg2);color:var(--t1);border:.5px solid var(--b2)}.btn.danger{background:var(--red-bg);color:var(--red-text);border:.5px solid var(--red-border)}
-.link{text-align:center;margin-top:1rem;font-size:13px;color:var(--t2)}.link span{color:var(--t1);cursor:pointer;font-weight:500;text-decoration:underline}
+.btn{display:block;width:100%;min-height:44px;padding:10px 20px;background:var(--btn);color:var(--btn-t);border:1px solid var(--btn);border-radius:30px;font-size:16px;font-weight:600;text-align:center;margin-top:10px}
+.btn:active{opacity:.85}
+.btn:focus-visible{outline:2px solid var(--t2);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:var(--bg);color:var(--t1);border:1px solid var(--t1)}
+.btn.danger{background:var(--bg);color:var(--red-text);border:1px solid var(--red-text)}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;min-width:0;min-height:42px;padding:6px 4px;background:var(--bg);color:var(--t1);border:1px solid var(--b2);border-radius:30px;font-size:14px;font-weight:600}
+.seg button[aria-checked="true"]{background:var(--btn);color:var(--btn-t);border-color:var(--btn)}
+.seg button:focus-visible{outline:2px solid var(--t2);outline-offset:2px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;margin-bottom:10px;border-top:1px solid var(--b3);border-bottom:1px solid var(--b3);cursor:pointer}
+.setrow b{display:block;font-size:16px;font-weight:700}.setrow small{display:block;font-size:13px;color:var(--t2);margin-top:3px;line-height:1.35}
+.switch{-webkit-appearance:none;appearance:none;flex:0 0 auto;width:52px;height:32px;border-radius:32px;background:var(--b2);position:relative;cursor:pointer;transition:background .15s;border:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch:checked{background:var(--btn)}.switch:checked::after{transform:translateX(20px)}
+.switch:focus-visible{outline:2px solid var(--t2);outline-offset:2px}
+.shelves{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,3vw,14px);margin:0 0 clamp(26px,7vw,40px)}
+.bk.img .cov{padding:0;background:#333}
+.bk.img .cov::before{display:none}
+.bk.img .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:2px 7px 7px 2px;display:block}
+.bk.img .cov::after{content:"";position:absolute;inset:0;border-radius:2px 7px 7px 2px;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.4) 0,rgba(0,0,0,.08) 5%,rgba(255,255,255,.22) 7%,rgba(255,255,255,0) 13%,rgba(0,0,0,0) 78%,rgba(0,0,0,.2) 100%)}
+.bk.img .n{position:absolute;top:8px;right:6px;z-index:1;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;opacity:1}
+.bk{position:relative;isolation:isolate;aspect-ratio:2/3;background:none;border:none;padding:0;perspective:520px;color:#fff;font:inherit}
+.bk .cov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 4px 8px 13px;border-radius:2px 7px 7px 2px;background:var(--c);box-shadow:inset 7px 0 0 rgba(0,0,0,.28),inset 9px 0 0 rgba(255,255,255,.1),2px 5px 9px rgba(0,0,0,.3);transform:rotateY(-14deg);transform-origin:left center;transition:transform .2s ease}
+.bk .cov::before{content:"";position:absolute;inset:6px 5px 6px 14px;border:1px solid rgba(255,255,255,.35);border-radius:2px;pointer-events:none}
+.bk::after{content:"";position:absolute;right:-3px;top:3px;bottom:3px;width:7px;border-radius:0 3px 3px 0;background:repeating-linear-gradient(#f3efe6 0 2px,#d6d0c0 2px 3px);z-index:-1}
+.bk:hover .cov,.bk:focus-visible .cov{transform:rotateY(-28deg)}
+.bk:active .cov{transform:rotateY(-34deg)}
+.bk:focus-visible{outline:2px solid var(--t2);outline-offset:4px}
+.bk .t{font-size:11.5px;font-weight:800;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.bk .n{font-size:11px;font-weight:600;opacity:.85}
+#title.big{font-family:'Fredoka','Mulish',system-ui,sans-serif;font-weight:600;letter-spacing:-.5px;line-height:1.08;font-size:clamp(30px,9.5vw,44px);margin:clamp(20px,6vw,32px) 0 14px}
+#count:empty{display:none}
+/* settings extras + display-case picker */
+.pill{flex:0 0 auto;min-height:40px;padding:0 18px;background:var(--bg);color:var(--t1);border:1px solid var(--t1);border-radius:30px;font-size:14px;font-weight:600}
+.pill:active{opacity:.85}.pill:focus-visible{outline:2px solid var(--t2);outline-offset:2px}
+#pk-q{width:100%;padding:11px 13px;margin-bottom:12px;border:.5px solid var(--b2);border-radius:var(--r);background:var(--bg2);color:var(--t1);font-size:16px}
+#pk-list{max-height:46dvh;overflow-y:auto;margin-bottom:6px}
+.pk{display:flex;align-items:center;gap:12px;width:100%;padding:8px;margin-bottom:6px;background:var(--bg2);color:var(--t1);border:1.5px solid transparent;border-radius:10px;text-align:left}
+.pk[aria-pressed="true"]{border-color:var(--t1);background:var(--bg)}
+.pk:focus-visible{outline:2px solid var(--t2);outline-offset:2px}
+.pk .tile{width:44px;height:64px;border-radius:5px}
+.pk .txt b{font-size:15px}
+.pk .bd{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--b2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.pk[aria-pressed="true"] .bd{background:var(--btn);color:var(--btn-t);border-color:var(--btn)}
+/* offline mode */
+#offbar{position:sticky;top:0;z-index:30;display:none;align-items:center;justify-content:center;gap:8px;padding:8px 14px;background:var(--red-bg);color:var(--red-text);border-bottom:.5px solid var(--red-border);font-size:13px;font-weight:700;text-align:center}
+#offbar::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;animation:offspin 1s linear infinite;flex:0 0 auto}
+@keyframes offspin{to{transform:rotate(360deg)}}
+html.offline #offbar{display:flex}
+html.offline .act,html.offline #p-add,html.offline #add-save,html.offline #d-remove,html.offline #d-status button,html.offline #p-status button,html.offline #b-status button,html.offline #open-manual{opacity:.4;pointer-events:none}
+/* float-in */
+@keyframes floatIn{0%{opacity:0;transform:translateY(26px) scale(.96)}60%{opacity:1;transform:translateY(-4px) scale(1.005)}100%{opacity:1;transform:none}}
+.fl{animation:floatIn .75s cubic-bezier(.2,.7,.2,1) var(--d,0ms) backwards}
+html.noflow .fl{animation:none}
+@media(prefers-reduced-motion:reduce){.fl{animation:none}}
+.ob-sq{position:absolute;display:block;pointer-events:none}
+.ob-p .ob-sq{inset:14px 10px 14px 16px;width:calc(100% - 26px);height:calc(100% - 28px)}
+.ob-b .ob-sq{inset:14px 16px 14px 10px;width:calc(100% - 26px);height:calc(100% - 28px)}
+/* opening-book transition */
+.ob-bd{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.45);opacity:0;transition:opacity .35s}
+.ob-bd.on{opacity:1}
+.ob{position:fixed;z-index:90;perspective:1400px;transition:left .5s ease,top .5s ease,width .5s ease,height .5s ease,transform .9s cubic-bezier(.55,.05,.3,1),opacity .3s ease}
+.ob-p{position:absolute;inset:0;border-radius:0 7px 7px 0;background:#f3efe6;box-shadow:3px 8px 22px rgba(0,0,0,.45)}
+.ob-c{position:absolute;inset:0;transform:rotateY(-14deg);transform-origin:left center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.55,.05,.3,1)}
+.ob-f,.ob-b{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:2px 7px 7px 2px}
+.ob-f{background:var(--c);display:flex;align-items:center;justify-content:center;color:#fff;overflow:hidden}
+.ob-f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ob-f span{font-size:20px;font-weight:800;text-align:center;padding:0 16px}
+.ob-f i{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.4) 0,rgba(0,0,0,.08) 5%,rgba(255,255,255,.22) 7%,rgba(255,255,255,0) 13%,rgba(0,0,0,0) 78%,rgba(0,0,0,.2) 100%)}
+.ob-b{background:#efe9da;transform:rotateY(180deg);box-shadow:inset -10px 0 14px -8px rgba(0,0,0,.25)}
+.link{text-align:center;margin-top:1rem;font-size:14px;color:var(--t2)}.link span{color:var(--t1);cursor:pointer;font-weight:700;text-decoration:underline}
 .msg{font-size:13px;border-radius:var(--r);padding:8px 12px;margin-bottom:14px;display:none;color:var(--red-text);background:var(--red-bg);border:.5px solid var(--red-border)}
 .msg.ok{color:var(--green-text);background:var(--green-bg);border-color:var(--green-border)}
-#app{display:none;max-width:900px;margin:0 auto;padding:2rem 1.25rem 4rem}
-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px}
-header h1{font-family:'Playfair Display',serif;font-size:30px;letter-spacing:-.5px;flex:1}
-.pill{font-size:12px;color:var(--t2);background:var(--bg2);border:.5px solid var(--b3);border-radius:20px;padding:4px 12px;display:flex;gap:8px;align-items:center}
-.pill button{background:none;border:none;color:var(--t2);cursor:pointer;font-size:12px;text-decoration:underline}
-.tools{display:flex;gap:8px;margin:1.25rem 0;flex-wrap:wrap}
-.tools input,.tools select{padding:8px 13px;border:.5px solid var(--b2);border-radius:20px;background:var(--bg2);color:var(--t1);font-size:14px}
-.tools input{flex:1;min-width:160px}
-.tools .add{padding:8px 18px;border:none;border-radius:20px;background:var(--t1);color:var(--bg);font-weight:500;cursor:pointer;font-size:14px}
-.count{font-size:13px;color:var(--t2);margin-bottom:.75rem}
-.case{background:var(--wood2);padding:14px 14px 0;border-radius:6px;box-shadow:inset 0 0 0 3px var(--wood)}
-.shelf{display:flex;align-items:flex-end;gap:3px;min-height:170px;padding:0 6px;flex-wrap:nowrap;overflow-x:auto;border-bottom:14px solid var(--wood);margin-bottom:14px;scrollbar-width:thin}
-.spine{flex:0 0 auto;width:34px;border:none;border-radius:3px 3px 1px 1px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:6px 0;box-shadow:inset -3px 0 0 rgba(0,0,0,.2),inset 2px 0 0 rgba(255,255,255,.15)}
-.spine span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%}
-.spine:hover,.spine:focus-visible{transform:translateY(-6px);outline:2px solid #fff}
-.spine.reading{border-top:4px solid #f5c542}.spine.unread{opacity:.82}
-.empty{color:var(--t2);font-size:14px;padding:2rem 0;text-align:center}
-.legend{font-size:12px;color:var(--t2);margin-top:.75rem}
+.note{font-size:13px;color:var(--t2);margin:0 0 12px}
 
-/* book lookup */
-.lookup{display:flex;gap:8px;margin-bottom:10px}
-.lookup input{flex:1;padding:9px 13px;border:.5px solid var(--b2);border-radius:var(--r);background:var(--bg2);color:var(--t1);font-size:14px}
-.lookup button{padding:9px 16px;border:none;border-radius:var(--r);background:var(--t1);color:var(--bg);font-weight:500;cursor:pointer;font-size:14px}
-.results{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;max-height:260px;overflow-y:auto}
-.res{display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:8px;background:var(--bg2);border:.5px solid var(--b3);border-radius:var(--r);color:var(--t1);cursor:pointer}
-.res:hover,.res:focus-visible,.res.sel{outline:2px solid var(--t2);outline-offset:-1px}
-.res img,.ph{width:40px;height:58px;object-fit:cover;border-radius:3px;flex:0 0 auto;background:var(--bg3)}
-.ph{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--t3);text-align:center}
-.res b{display:block;font-size:14px;font-weight:500}.res small{font-size:12px;color:var(--t2)}
-.note{font-size:12px;color:var(--t2);margin:0 0 10px}
-.addpanel{background:var(--bg);border:.5px solid var(--b3);border-radius:var(--rl);padding:10px;margin-bottom:1rem}
-.addpanel .results{margin-bottom:0}
-.addpanel h2{font-size:12px;font-weight:500;color:var(--t2);margin:0 0 8px}
-.divider{font-size:12px;color:var(--t2);margin:4px 0 12px;text-align:center}
+/* ---------- app shell ---------- */
+#app{display:none;max-width:none;margin:0;min-height:100dvh;background:var(--bg);padding-bottom:max(2rem,env(safe-area-inset-bottom))}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:2px;height:calc(68px + env(safe-area-inset-top));padding:calc(env(safe-area-inset-top) + 12px) max(10px,calc((100% - 560px)/2 + 10px)) 0 max(10px,calc((100% - 560px)/2 + 10px));background:var(--bg)}
+.bar .sp{flex:1}
+.ib{width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:50%;color:var(--t1)}
+.ib:active{background:var(--b3)}
+.ib:focus-visible,.row:focus-visible,.more:focus-visible{outline:2px solid var(--t2);outline-offset:2px}
+.screen{max-width:560px;margin:0 auto;padding:0 20px}
 
-/* detail */
+/* ---------- home ---------- */
+.big{font-size:44px;line-height:1.02;font-weight:800;letter-spacing:-1.5px;margin:40px 0 44px;word-break:break-word}
+.sec{font-size:24px;font-weight:800;letter-spacing:-.4px;margin-bottom:6px}
+.count{font-size:13px;color:var(--t2);margin-bottom:18px;min-height:18px}
+.empty{color:var(--t2);font-size:15px;line-height:1.5;padding:2rem 0}
+.more{display:block;width:100%;min-height:44px;margin:12px 0 24px;padding:10px 20px;background:var(--bg);border:1px solid var(--t1);border-radius:30px;font-size:16px;font-weight:600;color:var(--t1)}
+.more:active{opacity:.85}
+
+/* ---------- rows (shared by home, recents, search results) ---------- */
+.row{display:flex;align-items:center;gap:16px;width:100%;padding:0;background:none;border:none;text-align:left;color:var(--t1);margin-bottom:22px}
+.row:disabled{opacity:.5}
+.tile{flex:0 0 auto;width:76px;height:112px;border-radius:8px;background:var(--bg3);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--t3)}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.txt{flex:1;min-width:0}
+.txt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:17px;font-weight:800;line-height:1.25}
+.txt small{display:block;font-size:14px;color:var(--t2);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stars{font-size:16px;letter-spacing:5px;margin-top:8px;color:var(--t1)}
+.chip{display:inline-block;font-size:11px;font-weight:700;margin-top:8px;border:.5px solid var(--b2);border-radius:20px;padding:2px 9px;color:var(--t2)}
+.chip.want{border-color:var(--b2);font-style:italic}.chip.reading{border-color:#d9a400;color:#a67c00}.chip.finished{border-color:var(--green-border);color:var(--green-text)}
+.rowmain{display:flex;align-items:center;gap:16px;flex:1;min-width:0;padding:0;background:none;border:none;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.rowmain:focus-visible,.act:focus-visible{outline:2px solid var(--t2);outline-offset:2px}
+.act{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:1px solid var(--b2);background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--t1)}
+.act:active{background:var(--b3)}.act:disabled{opacity:.5}
+
+/* ---------- search ---------- */
+.sbox{display:flex;align-items:center;background:var(--bg2);border:.5px solid var(--b3);border-radius:8px;margin:12px 0 28px;height:50px;padding:0 6px 0 18px}
+.sbox input{flex:1;min-width:0;height:100%;border:none;background:none;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+.sbox input::-webkit-search-cancel-button{-webkit-appearance:none}
+.sbox input::placeholder{color:var(--t2)}
+.sbox:focus-within{outline:2px solid var(--t2);outline-offset:1px}
+.s-h{font-size:16px;font-weight:800;margin-bottom:16px}
+#search .tile{background:var(--bg2);width:64px;height:94px}
+#search .row{margin-bottom:16px}
+#search .txt b{font-size:16px}
+.sgroup{margin-bottom:12px}
+.mlink{display:block;margin:4px 0 30px;font-size:14px;color:var(--t2)}.mlink span{color:var(--t1);font-weight:700;text-decoration:underline;cursor:pointer}
+
+/* ---------- menu ---------- */
+.menuwrap{position:fixed;inset:0;z-index:40;display:none}
+.menuwrap .panel{position:absolute;top:calc(70px + env(safe-area-inset-top));left:10px;min-width:210px;background:var(--bg);border-radius:12px;box-shadow:0 6px 28px rgba(0,0,0,.25);padding:6px;border:.5px solid var(--b3)}
+.mi{display:block;width:100%;text-align:left;padding:12px 14px;background:none;border:none;border-radius:8px;font-size:15px;font-weight:600}
+.mi:active,.mi:hover{background:var(--bg3)}.mi.on{font-weight:800}.mi.on::after{content:"  \2713"}
+.mhr{height:1px;background:var(--b3);margin:6px 8px}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--t1);color:var(--bg);font-size:14px;font-weight:600;padding:10px 18px;border-radius:24px;z-index:80;transition:.2s;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- detail ---------- */
 .dhead{display:flex;gap:16px;margin-bottom:14px}
-.dcover{width:120px;height:178px;object-fit:cover;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.35);flex:0 0 auto;background:var(--bg3)}
+.dcover{width:112px;height:166px;object-fit:cover;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.3);flex:0 0 auto;background:var(--bg3)}
 .dcover.none{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--t3);text-align:center;padding:8px}
 .dhead h1{font-size:22px!important}
-.stars{font-size:13px;color:var(--t2);margin-top:6px}
-.info{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;margin-bottom:14px}
+.dstars{font-size:14px;color:var(--t2);margin-top:8px}
+.info{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin-bottom:14px}
 .info dt{color:var(--t2)}.info dd{word-break:break-word}
-.desc{font-size:13px;line-height:1.55;color:var(--t1);margin-bottom:14px;white-space:pre-line}
-.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
-.chips span{font-size:11px;background:var(--bg2);border:.5px solid var(--b3);border-radius:20px;padding:3px 10px;color:var(--t2)}
-.ol{display:inline-block;font-size:13px;color:var(--t1);margin-bottom:12px}
-.loading{font-size:13px;color:var(--t2);margin-bottom:14px}
-@media(max-width:640px){input,select{font-size:16px!important}#app{padding:1rem 1rem 4rem}header h1{font-size:24px}.dcover{width:96px;height:142px}}
+.desc{font-size:14px;line-height:1.55;margin-bottom:14px;white-space:pre-line}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chips span{font-size:12px;background:var(--bg2);border:.5px solid var(--b3);border-radius:20px;padding:3px 10px;color:var(--t2)}
+.ol{display:inline-block;font-size:14px;color:var(--t1);margin-bottom:12px}
+.loading{font-size:14px;color:var(--t2);margin-bottom:14px}
+
+@media(max-width:560px){
+  .overlay.sheet{align-items:flex-end;padding:0}
+  .overlay.sheet .card{max-width:none;border-radius:20px 20px 0 0;max-height:90dvh;padding-bottom:max(1.5rem,env(safe-area-inset-bottom))}
+  .big{font-size:40px;margin:32px 0 38px}
+}
 </style>
 </head>
 <body>
@@ -88,7 +198,7 @@ header h1{font-family:'Playfair Display',serif;font-size:30px;letter-spacing:-.5
   <div class="field"><label for="a-email">Email</label><input type="email" id="a-email" placeholder="you@example.com" autocomplete="email"></div>
   <div class="field" id="f-user" style="display:none"><label for="a-user">Username</label><input type="text" id="a-user" placeholder="e.g. mama_jones" autocomplete="username"></div>
   <div class="field"><label for="a-pass">Password</label><input type="password" id="a-pass" placeholder="Your password" autocomplete="current-password"></div>
-  <div style="text-align:right;margin:-8px 0 12px" id="f-forgot"><span id="open-forgot" style="font-size:12px;color:var(--t2);cursor:pointer;text-decoration:underline">Forgot password?</span></div>
+  <div style="text-align:right;margin:-8px 0 12px" id="f-forgot"><span id="open-forgot" style="font-size:13px;color:var(--t2);cursor:pointer;text-decoration:underline">Forgot password?</span></div>
   <button class="btn" id="a-btn">Sign in</button>
   <div class="link" id="a-toggle">No account? <span>Create one</span></div>
 </div></div>
@@ -111,52 +221,128 @@ header h1{font-family:'Playfair Display',serif;font-size:30px;letter-spacing:-.5
   <button class="btn" id="reset-btn">Update password</button>
 </div></div>
 
-<!-- ADD BOOK -->
-<div class="overlay" id="add"><div class="card wide">
-  <h1>Add a book</h1><p class="sub">Start typing a title or author, then tap your book to add it.</p>
+<!-- ADD MANUALLY -->
+<div class="overlay sheet" id="add"><div class="card wide">
+  <h1>Add manually</h1><p class="sub">Can't find your book in search? Enter it here.</p>
   <div class="msg" id="add-msg"></div>
-  <div class="field"><label for="b-status">Add it as</label><select id="b-status"><option value="unread">Not read yet</option><option value="reading">Reading</option><option value="finished">Finished</option></select></div>
-  <div class="lookup"><input id="s-q" type="search" placeholder="Type a book title or author's name" aria-label="Search for a book" autocomplete="off"></div>
-  <div class="results" id="s-res" aria-live="polite"></div>
-  <div class="link" style="margin:0 0 10px"><span id="open-manual">Can't find it? Enter it yourself</span></div>
-  <div id="manual" style="display:none">
-    <div class="field"><label for="b-title">Title</label><input id="b-title" maxlength="120"></div>
-    <div class="field"><label for="b-author">Author</label><input id="b-author" maxlength="80"></div>
-    <div class="field"><label for="b-genre">Genre (optional)</label><input id="b-genre" maxlength="40" placeholder="e.g. Mystery"></div>
-    <button class="btn" id="add-save">Add to shelf</button>
-  </div>
-  <button class="btn ghost" id="add-cancel">Close</button>
+  <div class="field"><label for="b-title">Title</label><input id="b-title" maxlength="120"></div>
+  <div class="field"><label for="b-author">Author</label><input id="b-author" maxlength="80"></div>
+  <div class="field"><label for="b-genre">Genre (optional)</label><input id="b-genre" maxlength="40" placeholder="e.g. Mystery"></div>
+  <div class="field"><label id="b-status-l">Reading status</label><div class="seg" id="b-status" role="radiogroup" aria-labelledby="b-status-l"></div></div>
+  <button class="btn" id="add-save">Add to shelf</button>
+  <button class="btn ghost" id="add-cancel">Cancel</button>
 </div></div>
 
 <!-- BOOK DETAIL -->
-<div class="overlay" id="detail"><div class="card wide">
+<div class="overlay sheet" id="detail"><div class="card wide">
   <div class="dhead">
     <div id="d-cover"></div>
     <div style="flex:1;min-width:0">
-      <h1 id="d-title" style="font-size:22px"></h1><p class="sub" id="d-meta" style="margin-bottom:0"></p>
-      <div class="stars" id="d-stars"></div>
+      <h1 id="d-title"></h1><p class="sub" id="d-meta" style="margin-bottom:0"></p>
+      <div class="dstars" id="d-stars"></div>
     </div>
   </div>
   <div class="msg" id="d-msg"></div>
   <div id="d-info"></div>
-  <div class="field"><label for="d-status">Reading status</label><select id="d-status"><option value="unread">Not read yet</option><option value="reading">Reading</option><option value="finished">Finished</option></select></div>
+  <div id="d-dates"></div>
+  <div class="field"><label id="d-status-l">Reading status</label><div class="seg" id="d-status" role="radiogroup" aria-labelledby="d-status-l"></div></div>
   <button class="btn danger" id="d-remove">Remove from shelf</button>
   <button class="btn ghost" id="d-close">Close</button>
 </div></div>
 
-<main id="app">
-  <header><h1>My Bookshelf</h1>
-    <div class="pill"><span id="who"></span><button id="signout">Sign out</button></div></header>
-  <p class="sub" style="margin-bottom:0">The books you own, all in one place</p>
-  <div class="tools">
-    <input id="q" type="search" placeholder="Search your shelf, or type a title or author to add a book" aria-label="Search your shelf or add a book" autocomplete="off">
-    <select id="filter" aria-label="Filter by status"><option value="">All books</option><option value="unread">Not read yet</option><option value="reading">Reading</option><option value="finished">Finished</option></select>
-    <button class="add" id="open-add">Add manually</button>
+<!-- BOOK PREVIEW (from search) -->
+<div class="overlay sheet" id="preview"><div class="card wide">
+  <div class="dhead">
+    <div id="p-cover"></div>
+    <div style="flex:1;min-width:0">
+      <h1 id="p-title"></h1><p class="sub" id="p-meta" style="margin-bottom:0"></p>
+      <div class="dstars" id="p-stars"></div>
+    </div>
   </div>
-  <div class="addpanel" id="q-panel" style="display:none"><h2>Add to your shelf</h2><div class="results" id="q-res" aria-live="polite"></div></div>
-  <div class="count" id="count"></div>
-  <div class="case" id="case"></div>
-  <p class="legend">Select a spine to see the book's details and cover, change its status, or remove it. A yellow top means you're reading it; faded spines haven't been read yet.</p>
+  <div id="p-info"></div>
+  <div class="field"><label id="p-status-l">Reading status (optional)</label><div class="seg" id="p-status" role="radiogroup" aria-labelledby="p-status-l"></div></div>
+  <button class="btn" id="p-add">Add to shelf</button>
+  <button class="btn ghost" id="p-close">Close</button>
+</div></div>
+
+<!-- SETTINGS -->
+<div class="overlay sheet" id="settings"><div class="card wide">
+  <h1>Settings</h1><p class="sub">Choose what shows on your shelf.</p>
+  <label class="setrow" for="set-status">
+    <span><b>Show reading status</b><small>Shows Reading, Finished, Owned or Want under each book.</small></span>
+    <input type="checkbox" class="switch" id="set-status" role="switch">
+  </label>
+  <label class="setrow" for="set-float">
+    <span><b>Floating books</b><small>Turn on/off book fly in animation.</small></span>
+    <input type="checkbox" class="switch" id="set-float" role="switch">
+  </label>
+  <label class="setrow" for="set-open">
+    <span><b>3D book opening</b><small>Turn on/off book cover animation.</small></span>
+    <input type="checkbox" class="switch" id="set-open" role="switch">
+  </label>
+  <div class="setrow" style="cursor:default">
+    <span><b>Display case</b><small id="dc-sum"></small></span>
+    <button class="pill" id="dc-choose" type="button">Choose</button>
+  </div>
+  <button class="btn ghost" id="set-close">Close</button>
+</div></div>
+
+<!-- DISPLAY CASE PICKER -->
+<div class="overlay sheet" id="picker"><div class="card wide">
+  <h1>Display case</h1><p class="sub">Tap books to show them on your homepage, in the order you tap. Leave it empty to show your newest books.</p>
+  <input id="pk-q" type="search" placeholder="Filter your books" aria-label="Filter your books" autocomplete="off">
+  <div id="pk-list"></div>
+  <button class="btn" id="pk-save">Save</button>
+  <button class="btn ghost" id="pk-cancel">Cancel</button>
+  <div class="link"><span id="pk-clear">Clear selection</span></div>
+</div></div>
+
+<!-- MENU -->
+<div class="menuwrap" id="menu"><div class="panel" id="menu-p" role="menu"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<main id="app">
+  <div id="offbar" role="status" aria-live="polite">No connection. You can browse, but changes are paused. Reconnecting...</div>
+  <div class="bar">
+    <button class="ib" id="b-left" aria-label="Menu"></button>
+    <div class="sp"></div>
+    <button class="ib" id="b-search" aria-label="Search"></button>
+  </div>
+
+  <!-- HOMEPAGE -->
+  <section class="screen" id="home">
+    <h1 class="big" id="title">Bookshelf</h1>
+    <h2 class="sec" style="margin-bottom:14px">Shelves</h2>
+    <div class="shelves" id="shelves"></div>
+    <h2 class="sec" style="margin-bottom:14px">Display Case</h2>
+    <p class="count" id="count"></p>
+    <div id="list"></div>
+    <button class="more" id="more" style="display:none">Load more</button>
+  </section>
+
+  <!-- BOOK LIST (opened from a shelf) -->
+  <section class="screen" id="list-page" style="display:none">
+    <h1 class="big" id="lp-title">All Books</h1>
+    <div class="sbox" style="margin:0 0 16px">
+      <input id="lp-q" type="search" placeholder="Search this shelf" aria-label="Search this shelf" autocomplete="off" enterkeyhint="search">
+      <button class="ib" id="lp-icon" aria-label="Search" type="button"></button>
+    </div>
+    <p class="count" id="lp-count"></p>
+    <div id="lp-list"></div>
+    <button class="more" id="lp-more" style="display:none">Load more</button>
+  </section>
+
+  <!-- SEARCH -->
+  <section class="screen" id="search" style="display:none">
+    <div class="sbox">
+      <input id="q" type="search" placeholder="Search" aria-label="Search your shelf or add a book" autocomplete="off" enterkeyhint="search">
+      <button class="ib" id="q-icon" aria-label="Search" type="button"></button>
+    </div>
+    <div class="sgroup" id="sec-shelf" style="display:none"><h3 class="s-h">On your shelf</h3><div id="shelf-rows"></div></div>
+    <div class="sgroup" id="sec-online" style="display:none"><h3 class="s-h">Add to your shelf</h3><div id="online-rows" aria-live="polite"></div></div>
+    <p class="mlink" id="sec-manual" style="display:none">Can't find it? <span id="open-manual">Add it manually</span></p>
+    <div class="sgroup" id="sec-recent" style="display:none"><h3 class="s-h">Recent</h3><div id="recent-rows"></div></div>
+  </section>
 </main>
 
 <script>
@@ -165,31 +351,100 @@ const SB_URL='https://unbqqbgsodhhywxlygfu.supabase.co';
 const SB_KEY='sb_publishable_2BQ2SamvwywGm5a8pdJQfw_1jpFWznA';
 const $=id=>document.getElementById(id);
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-let signUp=false,books=[],user=null,openId=null,recoveryToken=null;
+// Small IndexedDB key-value store for book details (works offline)
+const idb={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const q=indexedDB.open('bookshelf',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}))},
+  async get(k){try{const d=await this.open();return await new Promise((res,rej)=>{const r=d.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){return undefined}},
+  async set(k,v){try{const d=await this.open();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}}};
+const STATUS={reading:'Reading',finished:'Finished',owned:'Owned',want:'Want'};
+const ORDER=['reading','finished','owned','want'];
+const PAGE=5;
+let signUp=false,books=[],user=null,openId=null,recoveryToken=null,flt='',shown=PAGE,onSearch=false;
 
-function show(id,on){$(id).style.display=on?'flex':'none'}
+function show(id,on){$(id).style.display=on?'flex':'none';updateTitle()}
+function updateTitle(){
+  const on=id=>$(id).style.display==='flex';
+  const base=user?($('title').textContent||'My Bookshelf'):'My Bookshelf';
+  let page='';
+  if(on('picker'))page='Display case';
+  else if(on('settings'))page='Settings';
+  else if(on('preview'))page=$('p-title').textContent;
+  else if(on('detail'))page=$('d-title').textContent;
+  else if(on('add'))page='Add a book';
+  else if(!user)page=on('reset')?'Set new password':on('forgot')?'Reset password':(signUp?'Create account':'Sign in');
+  else if(screen==='list')page=$('lp-title').textContent;
+  else if(screen==='search'){const q=$('q').value.trim();page=q?'Search: '+q:'Search'}
+  document.title=page?page+' • '+base:base;
+}
 function msg(id,t,ok){const e=$(id);e.textContent=t;e.className='msg'+(ok?' ok':'');e.style.display=t?'block':'none'}
 function errText(d,f){return (d&&(d.error_description||d.msg||d.message))||f}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function norm(s){return (s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+// ---- Icons ----
+const svg=p=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const P={
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 21h4"/>',
+  share:'<circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  image:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/>',
+  plus:'<path d="M12 6v12M6 12h12"/>'
+};
+
+// ---- Connection state (read-only while offline, auto-reconnect in background) ----
+let isOffline=false,pingTimer=null,pinging=false;
+async function pingServer(){
+  if(!navigator.onLine)return false;
+  try{
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);
+    const r=await fetch(SB_URL+'/auth/v1/health?_='+Date.now(),{headers:{apikey:SB_KEY},cache:'no-store',signal:c.signal});
+    clearTimeout(t);return r.status<500;
+  }catch(e){return false}
+}
+function setOffline(){
+  if(isOffline)return;
+  isOffline=true;document.documentElement.classList.add('offline');
+  clearInterval(pingTimer);pingTimer=setInterval(tryReconnect,4000);
+}
+async function tryReconnect(){
+  if(pinging||!isOffline)return;pinging=true;
+  const ok=await pingServer();pinging=false;
+  if(ok&&isOffline){
+    isOffline=false;document.documentElement.classList.remove('offline');
+    clearInterval(pingTimer);pingTimer=null;
+    if(user)syncOnline();
+  }
+}
+function canEdit(){
+  if(isOffline||!navigator.onLine){setOffline();toast('You are offline. Changes are paused until you reconnect.');return false}
+  return true;
+}
 
 // ---- Auth (same endpoints as the Line Dance Tracker) ----
 async function authCall(path,body,token,method){
   const r=await fetch(SB_URL+'/auth/v1/'+path,{method:method||'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
   const d=await r.json().catch(()=>({}));
-  return {ok:r.ok,data:d};
+  return {ok:r.ok,status:r.status,data:d};
 }
 function saveSession(d){store.set('bk_access',d.access_token);if(d.refresh_token)store.set('bk_refresh',d.refresh_token)}
+let netFail=false;
 async function refresh(){
   const rt=store.get('bk_refresh');if(!rt)return false;
+  netFail=false;
   try{const r=await authCall('token?grant_type=refresh_token',{refresh_token:rt});
-    if(r.ok&&r.data.access_token){saveSession(r.data);return true}}catch(e){}
+    if(r.ok&&r.data.access_token){saveSession(r.data);return true}}catch(e){netFail=true}
   return false;
 }
 function expMs(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp*1000}catch(e){return 0}}
 async function api(path,opt={},retried){
   let t=store.get('bk_access');
   if(t&&expMs(t)-Date.now()<60000&&!retried&&await refresh())t=store.get('bk_access');
-  const r=await fetch(SB_URL+path,{method:opt.method||'GET',headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',Prefer:opt.prefer||''},body:opt.body});
+  let r;
+  try{r=await fetch(SB_URL+path,{method:opt.method||'GET',headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',Prefer:opt.prefer||''},body:opt.body})}
+  catch(e){setOffline();if(!opt.quiet)toast('You are offline. Changes are paused until you reconnect.');return {ok:false,status:0,data:null}}
   if(r.status===401&&!retried&&await refresh())return api(path,opt,true);
   const text=await r.text();let data=null;try{data=text?JSON.parse(text):null}catch(e){}
   return {ok:r.ok,status:r.status,data};
@@ -200,7 +455,7 @@ function setMode(su){
   $('a-btn').textContent=su?'Create account':'Sign in';
   $('a-toggle').innerHTML=su?'Already have an account? <span>Sign in</span>':'No account? <span>Create one</span>';
   $('f-user').style.display=su?'block':'none';$('f-forgot').style.display=su?'none':'block';
-  $('a-pass').autocomplete=su?'new-password':'current-password';msg('auth-msg','');
+  $('a-pass').autocomplete=su?'new-password':'current-password';msg('auth-msg','');updateTitle();
 }
 async function submitAuth(){
   const email=$('a-email').value.trim(),pw=$('a-pass').value,name=$('a-user').value.trim().toLowerCase();
@@ -214,14 +469,35 @@ async function submitAuth(){
     saveSession(r.data);await enter(r.data.user);
   }catch(e){msg('auth-msg',e.message)}finally{b.disabled=false}
 }
-async function enter(u){
-  user=u;const name=(u.user_metadata&&u.user_metadata.username)||u.email;
-  $('who').textContent=name;show('auth',false);$('app').style.display='block';
-  const r=await api('/rest/v1/books?select=*&order=created_at.asc');
-  if(r.ok)books=r.data||[];else $('count').textContent='Could not load your books. Check that the books table exists.';
-  render();
+function pretty(n){return String(n).split('@')[0].split(/[_\s.]+/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join(' ')}
+function normBooks(l){l.forEach(b=>{if(!STATUS[b.status])b.status=null});return l}
+let booksLoaded=false;
+function readBooksCache(){try{const c=JSON.parse(store.get('bk_books')||'null');return Array.isArray(c)?normBooks(c):null}catch(e){return null}}
+function saveBooksCache(){try{localStorage.setItem('bk_books',JSON.stringify(books))}catch(e){}}
+function cacheUser(){if(user)store.set('bk_user',JSON.stringify({id:user.id,email:user.email,user_metadata:user.user_metadata}))}
+function cachedUser(){try{return JSON.parse(store.get('bk_user')||'null')}catch(e){return null}}
+function warmCovers(){
+  const run=()=>{let n=0;for(const b of books){if(n>=80)break;const m=metaGet(b.id);const u=m&&(m.u||(m.c?coverUrl(m.c,'M'):''));if(u){const i=new Image();i.src=u;n++}}};
+  (window.requestIdleCallback||setTimeout)(run,1500);
 }
-function signOut(){store.del('bk_access');store.del('bk_refresh');user=null;books=[];$('app').style.display='none';$('a-pass').value='';show('auth',true)}
+async function enter(u,offline){
+  user=u;cacheUser();loadSettings(u);applyPrefs();const name=(u.user_metadata&&u.user_metadata.username)||u.email||'My';
+  $('title').textContent=pretty(name)+'’s Bookshelf';updateTitle();
+  show('auth',false);$('app').style.display='block';
+  const finish=()=>{shown=PAGE;flt='';ys={};go('home');renderAll()};
+  const cached=readBooksCache();
+  books=[];booksLoaded=false;
+  if(cached){books=cached;booksLoaded=true;finish()}
+  if(!offline){
+    const r=await api('/rest/v1/books?select=*&order=created_at.asc',{quiet:true});
+    if(r.ok){books=normBooks(r.data||[]);booksLoaded=true;if(cached)renderAll();else finish()}
+    else if(!cached){finish();$('count').textContent=r.status===0?'You are offline, and no books are saved on this device yet.':'Could not load your books. Check that the books table exists.'}
+    else if(r.status===0)toast('Offline. Showing your saved books.');
+  }else if(!cached){finish();$('count').textContent='You are offline, and no books are saved on this device yet.'}
+  else toast('Offline. Showing your saved books.');
+  warmCovers();
+}
+function signOut(){store.del('bk_access');store.del('bk_refresh');store.del(SKEY);store.del('bk_user');store.del('bk_books');store.del('bk_sdirty');booksLoaded=false;settings=normSettings(null);applyPrefs();user=null;books=[];$('app').style.display='none';$('a-pass').value='';$('q').value='';show('auth',true)}
 
 // Forgot / reset password
 async function sendReset(){
@@ -244,96 +520,320 @@ async function setNewPassword(){
 // ---- Open Library (free, no API key) ----
 const OL='https://openlibrary.org';
 const FIELDS='key,title,author_name,first_publish_year,cover_i,subject,number_of_pages_median,isbn,publisher,language,ratings_average,ratings_count,edition_count,first_sentence';
-const LANGS={eng:'English',spa:'Spanish',fre:'French',ger:'German',ita:'Italian',por:'Portuguese',rus:'Russian',jpn:'Japanese',chi:'Chinese',dut:'Dutch',lat:'Latin',swe:'Swedish',pol:'Polish',gre:'Greek',ara:'Arabic',heb:'Hebrew',kor:'Korean'};
+const LANGS={eng:'English',spa:'Spanish',fre:'French',ger:'German',ita:'Italian',por:'Portuguese',rus:'Russian',jpn:'Japanese',chi:'Chinese',dut:'Dutch',lat:'Latin',swe:'Swedish',pol:'Polish',gre:'Greek',ara:'Arabic',heb:'Hebrew',kor:'Korean',en:'English',es:'Spanish',fr:'French',de:'German',it:'Italian',pt:'Portuguese',ru:'Russian',ja:'Japanese',zh:'Chinese',nl:'Dutch'};
 function coverUrl(id,size){return id?`https://covers.openlibrary.org/b/id/${id}-${size}.jpg`:''}
-async function olSearch(params,limit){
+function docCover(d,size){return d.cover_url||coverUrl(d.cover_i,size)}
+function withTimeout(url,ms){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  return fetch(url,{signal:c.signal}).finally(()=>clearTimeout(t));
+}
+async function olFetch(params,limit){
   const u=new URLSearchParams({...params,limit:String(limit),fields:FIELDS});
-  const r=await fetch(OL+'/search.json?'+u);
-  if(!r.ok)throw new Error('Search failed');
+  const r=await withTimeout(OL+'/search.json?'+u,9000);
+  if(!r.ok)throw new Error('Open Library '+r.status);
   return (await r.json()).docs||[];
 }
-function descText(d){if(!d)return '';const v=typeof d==='string'?d:d.value||'';return v.split(/\r?\n\r?\n---|\r?\n-{3,}|\(\[source\]/)[0].replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').trim()}
+// Backup source (Google Books) used when Open Library is down or unreachable
+async function gbFetch(params,limit){
+  const q=params.q||[params.title?'intitle:'+params.title:'',params.author?'inauthor:'+params.author:''].filter(Boolean).join(' ');
+  const u=new URLSearchParams({q,maxResults:String(Math.min(limit,20)),printType:'books'});
+  const r=await withTimeout('https://www.googleapis.com/books/v1/volumes?'+u,9000);
+  if(!r.ok)throw new Error('Google Books '+r.status);
+  const items=(await r.json()).items||[];
+  return items.map(v=>{
+    const i=v.volumeInfo||{};
+    return {
+      key:'gb:'+v.id,title:i.title||'Untitled',author_name:i.authors||[],
+      first_publish_year:parseInt(i.publishedDate,10)||undefined,
+      cover_url:((i.imageLinks&&(i.imageLinks.thumbnail||i.imageLinks.smallThumbnail))||'').replace(/^http:/,'https:'),
+      subject:i.categories||[],number_of_pages_median:i.pageCount||undefined,
+      isbn:(i.industryIdentifiers||[]).map(x=>x.identifier),publisher:i.publisher?[i.publisher]:[],
+      language:i.language?[i.language]:[],ratings_average:i.averageRating,ratings_count:i.ratingsCount,
+      description:i.description?descText(i.description):'',link:i.infoLink
+    };
+  });
+}
+async function olSearch(params,limit){
+  try{return await olFetch(params,limit)}
+  catch(e){console.warn('Open Library failed, trying Google Books:',e);return await gbFetch(params,limit)}
+}
+async function workDesc(d){
+  if(d.description)return descText(d.description);
+  if(d.key&&d.key.startsWith('/works')){const r=await withTimeout(OL+d.key+'.json',9000);if(r.ok){const w=await r.json();return descText(w.description)}}
+  return '';
+}
+function descText(d){if(!d)return '';const v=typeof d==='string'?d:d.value||'';return v.split(/\r?\n\r?\n---|\r?\n-{3,}|\(\[source\]/)[0].replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/<[^>]+>/g,' ').replace(/ {2,}/g,' ').trim()}
 
-// ---- Suggestions (search as you type) ----
-const sTimers={},sSeqs={};
+// Cover + rating for books already on the shelf (cached so the list loads fast)
+const metaMem={},docP={},infoCache={};
+function metaGet(id){if(metaMem[id])return metaMem[id];const s=store.get('bk_meta_'+id);if(s){try{return metaMem[id]=JSON.parse(s)}catch(e){}}return null}
+function metaSet(id,doc){const m={c:(doc&&doc.cover_i)||0,u:(doc&&doc.cover_url)||'',r:(doc&&doc.ratings_average)||0};metaMem[id]=m;store.set('bk_meta_'+id,JSON.stringify(m));return m}
+function fetchDoc(b){
+  if(docP[b.id])return docP[b.id];
+  const p=(async()=>{
+    let docs=await olSearch({title:b.title,author:b.author},5);
+    if(!docs.length)docs=await olSearch({q:b.title+' '+b.author},5);
+    const nt=norm(b.title);
+    return docs.find(d=>norm(d.title)===nt&&d.cover_i)||docs.find(d=>norm(d.title)===nt)||docs.find(d=>d.cover_i)||docs[0]||null;
+  })();
+  docP[b.id]=p;p.catch(()=>{delete docP[b.id]});return p;
+}
+async function fetchMeta(b){return metaSet(b.id,await fetchDoc(b))}
+
+// ---- Recents (books you opened or added) ----
+function recentIds(){try{return JSON.parse(store.get('bk_recent')||'[]')}catch(e){return[]}}
+function pushRecent(id){store.set('bk_recent',JSON.stringify([id,...recentIds().filter(x=>x!==id)].slice(0,10)))}
+function recentBooks(){
+  const out=[];recentIds().forEach(id=>{const b=books.find(x=>x.id===id);if(b)out.push(b)});
+  for(let i=books.length-1;i>=0&&out.length<5;i--)if(!out.includes(books[i]))out.push(books[i]);
+  return out.slice(0,5);
+}
+
+// ---- Row builder (same look for home, recents and search results) ----
+function setTile(t,url){
+  t.textContent='';
+  if(url){const i=el('img');i.alt='';i.loading='lazy';i.onerror=()=>setTile(t,'');i.src=url;t.appendChild(i)}
+  else t.insertAdjacentHTML('beforeend',svg(P.image));
+}
+function showStatus(){return settings.status}
+function starsText(r){const n=Math.max(0,Math.min(5,Math.round(r||0)));return '★'.repeat(n)+'☆'.repeat(5-n)}
+function bookRow(b,full){
+  const r=el('button','row');r.type='button';
+  const tile=el('div','tile');setTile(tile,'');r.appendChild(tile);
+  const t=el('div','txt');t.appendChild(el('b','',b.title));t.appendChild(el('small','',b.author));
+  let stars=null;
+  if(full){
+    stars=el('div','stars',starsText(0));stars.setAttribute('aria-hidden','true');t.appendChild(stars);
+    if(b.status&&STATUS[b.status]&&showStatus())t.appendChild(el('span','chip '+b.status,STATUS[b.status]));
+  }
+  r.appendChild(t);
+  const apply=m=>{if(!m)return;if(m.u)setTile(tile,m.u);else if(m.c)setTile(tile,coverUrl(m.c,'M'));if(stars){stars.textContent=starsText(m.r);if(m.r)r.setAttribute('aria-label',`${b.title} by ${b.author}, rated ${m.r.toFixed(1)} out of 5`)}};
+  const m=metaGet(b.id);
+  if(m)apply(m);else fetchMeta(b).then(apply).catch(()=>{});
+  r.onclick=()=>openDetail(b.id);
+  return r;
+}
+
+// ---- Animation preferences ----
+let flOK=false;
+function flash(){flOK=true;clearTimeout(flash.t);flash.t=setTimeout(()=>{flOK=false},150)}
+// ---- Settings (stored in your Supabase account, cached on this device) ----
+const SKEY='bk_settings';
+let settings={status:false,float:true,open:true,display:[]};
+function normSettings(o){o=o||{};return{status:!!o.status,float:o.float!==false,open:o.open!==false,display:Array.isArray(o.display)?o.display.slice(0,200):[]}}
+function legacySettings(){return{status:store.get('bk_show_status')==='1',float:store.get('bk_float')!=='0',open:store.get('bk_open')!=='0',display:[]}}
+function loadSettings(u){
+  if(store.get('bk_sdirty')==='1'){let c=null;try{c=JSON.parse(store.get(SKEY)||'null')}catch(e){}if(c){settings=normSettings(c);saveSettings();return}}
+  const m=u&&u.user_metadata&&u.user_metadata.settings;
+  if(m){settings=normSettings(m);store.set(SKEY,JSON.stringify(settings))}
+  else{let c=null;try{c=JSON.parse(store.get(SKEY)||'null')}catch(e){}settings=normSettings(c||legacySettings());saveSettings()}
+}
+async function putSettings(retried){
+  let t=store.get('bk_access');
+  try{
+    if(t&&expMs(t)-Date.now()<60000&&!retried&&await refresh())t=store.get('bk_access');
+    const r=await authCall('user',{data:{settings}},t,'PUT');
+    if(r.ok){if(user)user.user_metadata=Object.assign({},user.user_metadata||{},{settings});store.del('bk_sdirty');cacheUser();return true}
+    if((r.status===401||r.status===403)&&!retried&&await refresh())return putSettings(true);
+  }catch(e){}
+  toast('Could not save settings online. They are saved on this device.');return false;
+}
+function saveSettings(){store.set(SKEY,JSON.stringify(settings));store.set('bk_sdirty','1');clearTimeout(saveSettings.t);if(user)saveSettings.t=setTimeout(()=>putSettings(),500)}
+function floatOn(){return settings.float}
+function openOn(){return settings.open}
+function applyPrefs(){document.documentElement.classList.toggle('noflow',!floatOn())}
+function anim(e,i){if(flOK&&floatOn()){e.classList.add('fl');e.style.setProperty('--d',Math.min(i,8)*70+'ms')}return e}
+function squig(n,seed){
+  let h='';
+  for(let i=0;i<n;i++){
+    const y=14+i*(124/(n-1)),k=i===0?4:(i===n-1?3:6+((i*7+seed)%5));
+    h+=`<path d="M6 ${y.toFixed(1)} q4 -3 8 0${' t8 0'.repeat(k-1)}"/>`;
+  }
+  return `<svg class="ob-sq" viewBox="0 0 100 150" preserveAspectRatio="none" fill="none" stroke="#b7ae98" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${h.replace(/<path /g,'<path vector-effect="non-scaling-stroke" ')}</svg>`;
+}
+
+// ---- Screens ----
+const SCREENS={home:'home',list:'list-page',search:'search'};
+let screen='home',prevScreen='home',ys={},curCat='',lshown=PAGE,animating=false;
+function go(name){
+  flash();
+  if(name!==screen){ys[screen]=window.scrollY;if(name==='search')prevScreen=screen}
+  screen=name;onSearch=name==='search';
+  Object.keys(SCREENS).forEach(k=>{$(SCREENS[k]).style.display=k===name?'block':'none'});
+  document.documentElement.classList.toggle('search',onSearch);
+  const back=name!=='home';
+  $('b-left').innerHTML=svg(back?P.back:P.menu);
+  $('b-left').setAttribute('aria-label',back?'Back':'Menu');
+  window.scrollTo(0,onSearch?0:(ys[name]||0));
+  if(onSearch){renderSearch();$('q').focus()}
+  updateTitle();
+}
+function renderAll(){if(user&&booksLoaded)saveBooksCache();renderShelves();renderHome();renderList();renderSearch()}
+
+// ---- Book-shaped shelf buttons + opening animation ----
+const CATS=[
+  {k:'',label:'All Books',c:'#7a2e2e',img:'assets/owned.png'},
+  {k:'reading',label:'Reading',c:'#a8672a',img:'assets/reading.png'},
+  {k:'finished',label:'Finished',c:'#3f6b3a',img:'assets/finished.png'},
+  {k:'want',label:'Want',c:'#6b4a8a',img:'assets/want.png'}
+];
+function catCount(k){return k?books.filter(b=>b.status===k).length:books.length}
+function renderShelves(){
+  const box=$('shelves');box.textContent='';
+  CATS.forEach((def,ci)=>{
+    const n=catCount(def.k);
+    const b=el('button','bk'+(def.img?' img':''));b.type='button';b.style.setProperty('--c',def.c);
+    b.setAttribute('aria-label',`${def.label}, ${n} book${n===1?'':'s'}`);
+    if(def.img){
+      const cov=el('span','cov');const im=el('img');im.src=def.img;im.alt='';cov.appendChild(im);cov.appendChild(el('span','n',String(n)));b.appendChild(cov);
+    }else{
+      const cov=el('span','cov');cov.appendChild(el('span','t',def.label));cov.appendChild(el('span','n',String(n)));
+      b.appendChild(cov);
+    }
+    b.onclick=()=>openCategory(def,b);
+    anim(b,ci);
+    box.appendChild(b);
+  });
+}
+function playOpen(def,rect,mid,done){
+  if(!openOn()||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){mid();done();return}
+  const W=Math.round(Math.min(190,window.innerWidth*.5)),H=Math.round(W*1.5);
+  const bd=el('div','ob-bd');document.body.appendChild(bd);
+  const w=el('div','ob');w.style.setProperty('--c',def.c);
+  w.style.cssText+=`left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px`;
+  const pg=el('div','ob-p'),c=el('div','ob-c'),f=el('div','ob-f'),bk=el('div','ob-b');
+  if(def.img){const im=el('img');im.src=def.img;im.alt='';f.appendChild(im)}else f.appendChild(el('span','',def.label));
+  f.appendChild(el('i'));
+  pg.insertAdjacentHTML('beforeend',squig(13,3));
+  bk.insertAdjacentHTML('beforeend',squig(13,1));
+  w.appendChild(pg);c.appendChild(f);c.appendChild(bk);w.appendChild(c);
+  document.body.appendChild(w);
+  w.getBoundingClientRect();
+  bd.classList.add('on');
+  w.style.left=Math.round((window.innerWidth-W)/2)+'px';w.style.top=Math.round((window.innerHeight-H)/2)+'px';
+  w.style.width=W+'px';w.style.height=H+'px';
+  setTimeout(()=>{w.style.transform=`translateX(${Math.round(W/2)}px)`;c.style.transform='rotateY(-180deg)'},550);
+  setTimeout(()=>{mid();w.style.opacity='0';bd.classList.remove('on')},1550);
+  setTimeout(()=>{w.remove();bd.remove();done()},1900);
+}
+function openCategory(def,btn){
+  if(animating)return;animating=true;
+  curCat=def.k;lshown=PAGE;ys.list=0;flash();$('lp-q').value='';
+  $('lp-title').textContent=def.label;renderList();
+  playOpen(def,btn.getBoundingClientRect(),()=>go('list'),()=>{animating=false});
+}
+function renderList(from){
+  from=from||0;
+  const q=$('lp-q').value.trim().toLowerCase();
+  const list=books.filter(b=>(!curCat||b.status===curCat)&&(!q||[b.title,b.author,b.genre].join(' ').toLowerCase().includes(q))).slice().reverse();
+  $('lp-icon').innerHTML=svg(q?P.close:P.search);
+  $('lp-icon').setAttribute('aria-label',q?'Clear search':'Search');
+  $('lp-count').textContent=`${list.length} book${list.length===1?'':'s'}${q?' found':''}`;
+  const box=$('lp-list');box.textContent='';
+  if(!list.length){box.appendChild(el('p','empty',q?'No books on this shelf match your search.':'No books here yet. Use the search icon to find and add one.'));$('lp-more').style.display='none';return}
+  const lim=q?list.length:lshown;
+  list.slice(0,lim).forEach((b,i)=>{const r=bookRow(b,true);if(i>=from)anim(r,i-from);box.appendChild(r)});
+  $('lp-more').style.display=!q&&list.length>lshown?'block':'none';
+}
+
+function displayBooks(){
+  const out=[];settings.display.forEach(id=>{const b=books.find(x=>x.id===id);if(b)out.push(b)});
+  return out.length?out:null;
+}
+function renderHome(from){
+  from=from||0;
+  const chosen=displayBooks();
+  const list=chosen||books.filter(b=>!flt||b.status===flt).slice().reverse();
+  $('count').textContent='';
+  const box=$('list');box.textContent='';
+  if(!list.length){
+    box.appendChild(el('p','empty',books.length?'No books with this status yet.':'Your shelf is empty. Tap the search icon to find and add your first book.'));
+    $('more').style.display='none';return;
+  }
+  const lim=chosen?list.length:shown;
+  list.slice(0,lim).forEach((b,i)=>{const r=bookRow(b,true);if(i>=from)anim(r,i-from);box.appendChild(r)});
+  $('more').style.display=!chosen&&list.length>shown?'block':'none';
+}
+
+function renderSearch(){
+  const q=$('q').value.trim(),active=q.length>=2;
+  $('q-icon').innerHTML=svg(q?P.close:P.search);
+  $('q-icon').setAttribute('aria-label',q?'Clear search':'Search');
+  const ql=q.toLowerCase();
+  const matches=active?books.filter(b=>[b.title,b.author,b.genre].join(' ').toLowerCase().includes(ql)).slice().reverse().slice(0,6):[];
+  $('sec-shelf').style.display=matches.length?'block':'none';
+  const sr=$('shelf-rows');sr.textContent='';matches.forEach((b,i)=>sr.appendChild(anim(bookRow(b,false),i)));
+  $('sec-online').style.display=active?'block':'none';
+  $('sec-manual').style.display=active?'block':'none';
+  const rec=recentBooks(),rr=$('recent-rows');rr.textContent='';
+  rec.forEach((b,i)=>rr.appendChild(anim(bookRow(b,false),i)));
+  $('sec-recent').style.display=rec.length?'block':'none';
+}
+
+// ---- Online suggestions (search as you type) ----
+let sTimer=null,sSeq=0;
 function onShelf(d){const t=norm(d.title),a=norm((d.author_name||[])[0]);return books.some(b=>norm(b.title)===t&&norm(b.author)===a)}
-function suggest(inputId,boxId,statusFn,panelId){
-  clearTimeout(sTimers[boxId]);
-  const q=$(inputId).value.trim(),box=$(boxId),panel=panelId?$(panelId):null;
-  if(q.length<2){sSeqs[boxId]=(sSeqs[boxId]||0)+1;box.textContent='';if(panel)panel.style.display='none';return}
-  sTimers[boxId]=setTimeout(async()=>{
-    const seq=sSeqs[boxId]=(sSeqs[boxId]||0)+1;
-    if(panel)panel.style.display='block';
+function onlineSearch(){
+  clearTimeout(sTimer);
+  const q=$('q').value.trim(),box=$('online-rows');
+  if(q.length<2){sSeq++;box.textContent='';return}
+  sTimer=setTimeout(async()=>{
+    const seq=++sSeq;
     box.textContent='';box.appendChild(el('p','note','Searching online...'));
     try{
-      const docs=(await olSearch({q},10)).filter(d=>!onShelf(d)).slice(0,8);
-      if(seq!==sSeqs[boxId])return;
+      const docs=(await olSearch({q},12)).filter(d=>!onShelf(d)).slice(0,8);
+      if(seq!==sSeq)return;
       box.textContent='';
-      if(!docs.length){box.appendChild(el('p','note','No new matches online. Try another spelling, or use Add manually.'));return}
-      docs.forEach(d=>{
-        const b=el('button','res');b.type='button';
-        if(d.cover_i){const i=el('img');i.src=coverUrl(d.cover_i,'S');i.alt='';i.loading='lazy';b.appendChild(i)}else b.appendChild(el('div','ph','No cover'));
-        const t=el('div');t.appendChild(el('b','',d.title||'Untitled'));
-        t.appendChild(el('small','',[(d.author_name||[])[0],d.first_publish_year].filter(Boolean).join(', ')+' \u2022 Tap to add'));
-        b.appendChild(t);
-        b.onclick=async()=>{
-          b.disabled=true;
-          const ok=await addBookData((d.title||'').slice(0,120),((d.author_name||[])[0]||'Unknown author').slice(0,80),((d.subject||[]).find(x=>x.length<=40&&!/[:,]/.test(x))||'').slice(0,40),statusFn());
-          if(!ok)b.disabled=false;
+      if(!docs.length){box.appendChild(el('p','note','No new matches online. Try another spelling, or add it manually.'));return}
+      docs.forEach((d,di)=>{
+        const r=el('div','row');
+        if(floatOn()){r.classList.add('fl');r.style.setProperty('--d',Math.min(di,8)*60+'ms')}
+        const main=el('button','rowmain');main.type='button';
+        const tile=el('div','tile');setTile(tile,docCover(d,'M'));main.appendChild(tile);
+        const t=el('div','txt');t.appendChild(el('b','',d.title||'Untitled'));
+        t.appendChild(el('small','',[(d.author_name||[])[0],d.first_publish_year].filter(Boolean).join(', ')||'Unknown author'));
+        main.appendChild(t);
+        main.setAttribute('aria-label','View summary of '+(d.title||'book'));
+        main.onclick=()=>openPreview(d);
+        r.appendChild(main);
+        const a=el('button','act');a.type='button';a.innerHTML=svg(P.plus);
+        a.setAttribute('aria-label','Add '+(d.title||'book')+' to your shelf');
+        a.onclick=async()=>{
+          if(a.disabled||!canEdit())return;a.disabled=true;
+          const ok=await addDoc(d,'');
+          if(!ok)a.disabled=false;
         };
-        box.appendChild(b);
+        r.appendChild(a);
+        box.appendChild(r);
       });
-    }catch(e){if(seq===sSeqs[boxId]){box.textContent='';box.appendChild(el('p','note','Could not reach the book search right now.'))}}
+    }catch(e){console.error(e);if(seq===sSeq){box.textContent='';box.appendChild(el('p','note','Could not reach the book search right now. Check your connection and try again.'))}}
   },300);
 }
 
-// ---- Shelf ----
-const COLORS=['#7a2e2e','#2e5a7a','#3f6b3a','#6b4a8a','#a8672a','#2f6d6a','#8a3a5c','#4a4f7a','#5c5c3a','#7a3d1f'];
-function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
-function render(){
-  const q=$('q').value.trim().toLowerCase(),f=$('filter').value;
-  const list=books.filter(b=>(!f||b.status===f)&&(!q||[b.title,b.author,b.genre].join(' ').toLowerCase().includes(q)));
-  $('count').textContent=books.length?`${list.length} of ${books.length} book${books.length===1?'':'s'}`:'';
-  const c=$('case');c.textContent='';
-  if(!list.length){const e=document.createElement('p');e.className='empty';e.style.color='#e8d9c6';
-    e.textContent=books.length?'No books match your search.':'Your shelf is empty. Add your first book to get started.';c.appendChild(e);return}
-  const per=Math.max(6,Math.floor((Math.min(window.innerWidth,900)-90)/37));
-  for(let i=0;i<list.length;i+=per){
-    const sh=document.createElement('div');sh.className='shelf';
-    list.slice(i,i+per).forEach(b=>{
-      const h=hash(b.title+b.author);const s=document.createElement('button');
-      s.className='spine '+b.status;s.style.background=COLORS[h%COLORS.length];s.style.height=(110+(h>>3)%56)+'px';
-      s.title=b.title+' by '+b.author;s.setAttribute('aria-label',s.title);
-      const t=document.createElement('span');t.textContent=b.title;s.appendChild(t);
-      s.onclick=()=>openDetail(b.id);sh.appendChild(s)});
-    c.appendChild(sh);
-  }
-}
-
 // ---- Book detail with cover + full info ----
-const infoCache={};
-function norm(s){return (s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
 async function fetchInfo(b){
-  const key=b.id;if(infoCache[key])return infoCache[key];
-  let docs=await olSearch({title:b.title,author:b.author},5);
-  if(!docs.length)docs=await olSearch({q:b.title+' '+b.author},5);
-  const nt=norm(b.title);
-  const doc=docs.find(d=>norm(d.title)===nt&&d.cover_i)||docs.find(d=>norm(d.title)===nt)||docs.find(d=>d.cover_i)||docs[0];
-  if(!doc)return (infoCache[key]={none:true});
+  if(infoCache[b.id])return infoCache[b.id];
+  const saved=await idb.get('info_'+b.id);
+  if(saved&&saved.doc){metaSet(b.id,saved.doc);return (infoCache[b.id]=saved)}
+  const doc=await fetchDoc(b);
+  metaSet(b.id,doc);
+  if(!doc)return {none:true};
   let desc='';
-  try{const r=await fetch(OL+doc.key+'.json');if(r.ok){const w=await r.json();desc=descText(w.description)}}catch(e){}
-  return (infoCache[key]={doc,desc});
+  try{desc=await workDesc(doc)}catch(e){}
+  const info={doc,desc};
+  if(desc||doc.cover_i||doc.cover_url)idb.set('info_'+b.id,info);
+  return (infoCache[b.id]=info);
 }
-function renderInfo(b,info){
-  const cv=$('d-cover');cv.textContent='';
-  const box=$('d-info');box.textContent='';
-  const stars=$('d-stars');stars.textContent='';
+function renderInfo(b,info,pfx){pfx=pfx||'d';
+  const cv=$(pfx+'-cover');cv.textContent='';
+  const box=$(pfx+'-info');box.textContent='';
+  const stars=$(pfx+'-stars');stars.textContent='';
   if(!info||info.none){
     cv.appendChild(el('div','dcover none','No cover found'));
     box.appendChild(el('p','note','No extra details were found for this book online.'));return;
   }
   const d=info.doc;
-  if(d.cover_i){const i=el('img','dcover');i.src=coverUrl(d.cover_i,'L');i.alt='Cover of '+b.title;cv.appendChild(i)}
+  if(d.cover_i||d.cover_url){const i=el('img','dcover');i.src=docCover(d,'L');i.alt='Cover of '+b.title;cv.appendChild(i)}
   else cv.appendChild(el('div','dcover none','No cover found'));
   if(d.ratings_average){stars.textContent='★ '+d.ratings_average.toFixed(1)+' / 5'+(d.ratings_count?' ('+d.ratings_count.toLocaleString()+' ratings)':'')}
   if(info.desc)box.appendChild(el('p','desc',info.desc));
@@ -350,57 +850,246 @@ function renderInfo(b,info){
   if(rows.length){const dl=el('dl','info');rows.forEach(r=>{dl.appendChild(el('dt','',r[0]));dl.appendChild(el('dd','',String(r[1])))});box.appendChild(dl)}
   const subs=(d.subject||[]).filter(s=>s.length<=32).slice(0,10);
   if(subs.length){const c=el('div','chips');subs.forEach(s=>c.appendChild(el('span','',s)));box.appendChild(c)}
-  const a=el('a','ol','View on Open Library');a.href=OL+d.key;a.target='_blank';a.rel='noopener noreferrer';box.appendChild(a);
 }
 async function openDetail(id){
-  const b=books.find(x=>x.id===id);if(!b)return;openId=id;
+  const b=books.find(x=>x.id===id);if(!b)return;openId=id;pushRecent(id);
   $('d-title').textContent=b.title;$('d-meta').textContent=b.author+(b.genre?', '+b.genre:'');
-  $('d-status').value=b.status;msg('d-msg','');
+  $('d-status').value=b.status;msg('d-msg','');renderDates(b);
   $('d-cover').textContent='';$('d-cover').appendChild(el('div','dcover none','Loading...'));
   $('d-stars').textContent='';$('d-info').textContent='';$('d-info').appendChild(el('p','loading','Looking up book details...'));
   show('detail',true);
   try{const info=await fetchInfo(b);if(openId===id)renderInfo(b,info)}
   catch(e){if(openId===id){$('d-cover').textContent='';$('d-cover').appendChild(el('div','dcover none','No cover'));$('d-info').textContent='';$('d-info').appendChild(el('p','note','Could not load book details right now.'))}}
 }
-async function addBookData(title,author,genre,status){
+function closeDetail(){openId=null;show('detail',false);renderAll()}
+
+// ---- Reading history timestamps ----
+let noCols=false;
+function tsFields(old,nw){
+  old=old||null;nw=nw||null;if(old===nw)return {};
+  const now=new Date().toISOString(),o={status_changed_at:now};
+  if(nw==='reading')o.started_at=now;
+  if(nw==='finished'){o.finished_at=now;o.read_through_at=old==='reading'?now:null}
+  if(old==='finished'&&nw!=='finished'){o.finished_at=null;o.read_through_at=null}
+  return o;
+}
+function fmtDate(v){try{return new Date(v).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}}
+function renderDates(b){
+  const box=$('d-dates');box.textContent='';
+  const lr=b.finished_at||b.started_at;
+  const last=lr?fmtDate(lr):((b.status==='finished'||b.status==='reading')?'Date not recorded':'');
+  const rows=[['Added to bookshelf',b.created_at?fmtDate(b.created_at):''],['Last read',last]].filter(r=>r[1]);
+  if(!rows.length)return;
+  const dl=el('dl','info');rows.forEach(r=>{dl.appendChild(el('dt','',r[0]));dl.appendChild(el('dd','',r[1]))});box.appendChild(dl);
+}
+
+// ---- Summary preview for a search result ----
+let previewDoc=null;
+function addDoc(d,status){
+  return addBookData((d.title||'').slice(0,120),((d.author_name||[])[0]||'Unknown author').slice(0,80),((d.subject||[]).find(x=>x.length<=40&&!/[:,]/.test(x))||'').slice(0,40),status,d);
+}
+async function openPreview(d){
+  previewDoc=d;
+  $('p-title').textContent=d.title||'Untitled';
+  $('p-meta').textContent=[(d.author_name||[])[0],d.first_publish_year].filter(Boolean).join(', ');
+  $('p-status').value='';$('p-add').disabled=false;
+  renderInfo({title:d.title||''},{doc:d,desc:d.description?descText(d.description):''},'p');
+  show('preview',true);
+  try{const desc=await workDesc(d);if(desc&&previewDoc===d)renderInfo({title:d.title||''},{doc:d,desc},'p')}catch(e){}
+}
+function closePreview(){previewDoc=null;show('preview',false)}
+
+// ---- Adding books ----
+async function addBookData(title,author,genre,status,doc){
+  if(!canEdit())return false;
   if(!title||!author){msg('add-msg','Enter a title and an author.');return false}
   msg('add-msg','');
-  const r=await api('/rest/v1/books',{method:'POST',prefer:'return=representation',body:JSON.stringify({title,author,genre,status})});
-  if(!r.ok){msg('add-msg','Could not save the book. Please try again.');return false}
-  books.push(r.data[0]);
-  ['b-title','b-author','b-genre','s-q','q'].forEach(i=>$(i).value='');$('s-res').textContent='';$('q-res').textContent='';$('q-panel').style.display='none';
-  show('add',false);render();return true;
+  const ts=noCols?{}:tsFields(null,status);
+  const post=extra=>api('/rest/v1/books',{method:'POST',prefer:'return=representation',body:JSON.stringify({title,author,genre,status:status||null,...extra})});
+  let r=await post(ts);
+  if(!r.ok&&r.status===400&&Object.keys(ts).length){noCols=true;r=await post({})}
+  if(!r.ok||!r.data||!r.data[0]){msg('add-msg','Could not save the book. Please try again.');toast('Could not save the book. Please try again.');return false}
+  const nb=r.data[0];books.push(nb);
+  if(doc)metaSet(nb.id,doc);
+  pushRecent(nb.id);
+  ['b-title','b-author','b-genre','q'].forEach(i=>$(i).value='');
+  sSeq++;$('online-rows').textContent='';
+  show('add',false);closePreview();shown=PAGE;renderAll();toast('Added to your shelf');return true;
 }
 async function addBook(){
   const btn=$('add-save');btn.disabled=true;
   await addBookData($('b-title').value.trim(),$('b-author').value.trim(),$('b-genre').value.trim(),$('b-status').value);
   btn.disabled=false;
 }
+function openManual(prefill){
+  msg('add-msg','');$('b-title').value=prefill||'';$('b-status').value='';show('add',true);$('b-title').focus();
+}
+
+// ---- Settings ----
+function dcSummary(){const n=displayBooks();$('dc-sum').textContent=n?`${n.length} book${n.length===1?'':'s'} chosen`:'Showing your newest books.'}
+function openSettings(){$('set-status').checked=showStatus();$('set-float').checked=floatOn();$('set-open').checked=openOn();dcSummary();show('settings',true)}
+$('set-status').onchange=()=>{settings.status=$('set-status').checked;saveSettings();renderAll()};
+$('set-float').onchange=()=>{settings.float=$('set-float').checked;saveSettings();applyPrefs()};
+$('set-open').onchange=()=>{settings.open=$('set-open').checked;saveSettings()};
+$('set-close').onclick=()=>show('settings',false);
+applyPrefs();
+
+// ---- Display case picker ----
+let pkSel=[];
+function openPicker(){pkSel=settings.display.filter(id=>books.some(b=>b.id===id));$('pk-q').value='';renderPicker();show('picker',true)}
+function renderPicker(){
+  const box=$('pk-list'),top=box.scrollTop,q=norm($('pk-q').value);box.textContent='';
+  if(!books.length){box.appendChild(el('p','note','Add some books to your shelf first.'));return}
+  const list=books.slice().sort((a,b)=>a.title.localeCompare(b.title)).filter(b=>!q||norm(b.title+' '+b.author).includes(q));
+  if(!list.length){box.appendChild(el('p','note','No books match.'));return}
+  list.forEach(b=>{
+    const i=pkSel.indexOf(b.id);
+    const r=el('button','pk');r.type='button';r.setAttribute('aria-pressed',String(i>=0));
+    const tile=el('div','tile');const m=metaGet(b.id);setTile(tile,m?(m.u||(m.c?coverUrl(m.c,'M'):'')):'');r.appendChild(tile);
+    const t=el('div','txt');t.appendChild(el('b','',b.title));t.appendChild(el('small','',b.author));r.appendChild(t);
+    r.appendChild(el('span','bd',i>=0?String(i+1):''));
+    r.onclick=()=>{const k=pkSel.indexOf(b.id);if(k>=0)pkSel.splice(k,1);else pkSel.push(b.id);renderPicker()};
+    box.appendChild(r);
+  });
+  box.scrollTop=top;
+}
+$('dc-choose').onclick=openPicker;
+$('pk-q').oninput=renderPicker;
+$('pk-clear').onclick=()=>{pkSel=[];renderPicker()};
+$('pk-cancel').onclick=()=>show('picker',false);
+$('pk-save').onclick=()=>{settings.display=pkSel.slice();saveSettings();show('picker',false);dcSummary();renderHome();toast('Display case saved')};
+
+// ---- Menu ----
+function closeMenu(){$('menu').style.display='none'}
+function openMenu(){
+  const p=$('menu-p');p.textContent='';
+  const st=el('button','mi','Settings');st.type='button';st.onclick=()=>{closeMenu();openSettings()};p.appendChild(st);
+  const s=el('button','mi','Sign out');s.type='button';s.onclick=()=>{closeMenu();if(confirm('Sign out?'))signOut()};p.appendChild(s);
+  $('menu').style.display='block';
+}
+
+// ---- Status buttons ----
+function buildSeg(id){
+  const box=$(id);let val='';
+  ORDER.forEach(k=>{
+    const b=el('button','',STATUS[k]);b.type='button';b.dataset.v=k;b.setAttribute('role','radio');b.setAttribute('aria-checked','false');
+    b.onclick=()=>{box.value=val===k?'':k;if(box.onchange)box.onchange()};
+    box.appendChild(b);
+  });
+  Object.defineProperty(box,'value',{get:()=>val,set:v=>{val=v||'';box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===v)))}});
+  box.value='';
+}
 
 // ---- Wire up ----
+['b-status','d-status','p-status'].forEach(buildSeg);
 $('a-toggle').onclick=()=>setMode(!signUp);$('a-btn').onclick=submitAuth;
 $('a-pass').onkeydown=e=>{if(e.key==='Enter')submitAuth()};
 $('open-forgot').onclick=()=>{$('f-email').value=$('a-email').value;msg('forgot-msg','');show('auth',false);show('forgot',true)};
 $('close-forgot').onclick=()=>{show('forgot',false);show('auth',true)};
 $('forgot-btn').onclick=sendReset;$('reset-btn').onclick=setNewPassword;
-$('signout').onclick=()=>{if(confirm('Sign out?'))signOut()};
-$('open-add').onclick=()=>{msg('add-msg','');$('manual').style.display='block';show('add',true);$('b-title').focus()};
-$('open-manual').onclick=()=>{$('manual').style.display='block';$('b-title').focus()};
+
+$('b-search').innerHTML=svg(P.search);
+$('b-left').innerHTML=svg(P.menu);
+$('b-left').onclick=()=>{if(screen==='search')go(prevScreen);else if(screen==='list')go('home');else openMenu()};
+$('b-search').onclick=()=>go(screen==='search'?prevScreen:'search');
+$('menu').onclick=e=>{if(e.target===$('menu'))closeMenu()};
+$('more').onclick=()=>{const f=shown;shown+=PAGE;flash();renderHome(f)};
+$('lp-more').onclick=()=>{const f=lshown;lshown+=PAGE;flash();renderList(f)};
+
+$('lp-q').oninput=()=>renderList();
+$('lp-icon').onclick=()=>{if($('lp-q').value){$('lp-q').value='';renderList()}$('lp-q').focus()};
+$('q').oninput=()=>{renderSearch();onlineSearch();updateTitle()};
+$('q-icon').onclick=()=>{if($('q').value){$('q').value='';sSeq++;$('online-rows').textContent='';renderSearch()}$('q').focus()};
+$('open-manual').onclick=()=>{if(canEdit())openManual($('q').value.trim())};
+
 $('add-cancel').onclick=()=>show('add',false);$('add-save').onclick=addBook;
-$('s-q').oninput=()=>suggest('s-q','s-res',()=>$('b-status').value);
-$('d-close').onclick=()=>{openId=null;show('detail',false)};
+$('d-close').onclick=closeDetail;
+$('p-close').onclick=closePreview;
+$('p-add').onclick=async()=>{if(!previewDoc||!canEdit())return;const b=$('p-add');b.disabled=true;const ok=await addDoc(previewDoc,$('p-status').value);if(!ok)b.disabled=false};
 $('d-status').onchange=async()=>{
-  const b=books.find(x=>x.id===openId),old=b.status;b.status=$('d-status').value;render();
-  const r=await api('/rest/v1/books?id=eq.'+encodeURIComponent(openId),{method:'PATCH',prefer:'return=minimal',body:JSON.stringify({status:b.status})});
-  if(!r.ok){b.status=old;$('d-status').value=old;render();msg('d-msg','Could not update the status.')}
+  if(!canEdit()){const b0=books.find(x=>x.id===openId);$('d-status').value=b0?b0.status:'';return}
+  const b=books.find(x=>x.id===openId),old=b.status,snap={...b};b.status=$('d-status').value||null;
+  const ts=noCols?{}:tsFields(old,b.status);
+  renderAll();
+  const url='/rest/v1/books?id=eq.'+encodeURIComponent(openId);
+  const patch=extra=>api(url,{method:'PATCH',prefer:'return=minimal',body:JSON.stringify({status:b.status,...extra})});
+  let r=await patch(ts);
+  if(!r.ok&&r.status===400&&Object.keys(ts).length){noCols=true;r=await patch({})}
+  if(!r.ok){Object.assign(b,snap);$('d-status').value=old;renderAll();renderDates(b);msg('d-msg','Could not update the status.');return}
+  if(!noCols)Object.assign(b,ts);
+  renderAll();renderDates(b);
 };
 $('d-remove').onclick=async()=>{
+  if(!canEdit())return;
   if(!confirm('Remove this book from your shelf?'))return;
   const r=await api('/rest/v1/books?id=eq.'+encodeURIComponent(openId),{method:'DELETE',prefer:'return=minimal'});
   if(!r.ok)return msg('d-msg','Could not remove the book.');
-  books=books.filter(x=>x.id!==openId);openId=null;show('detail',false);render();
+  const id=openId;if(settings.display.includes(id)){settings.display=settings.display.filter(x=>x!==id);saveSettings()}books=books.filter(x=>x.id!==id);store.del('bk_meta_'+id);delete metaMem[id];
+  openId=null;show('detail',false);renderAll();
 };
-$('q').oninput=()=>{render();suggest('q','q-res',()=>'unread','q-panel')};$('filter').onchange=render;addEventListener('resize',render);
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if($('menu').style.display==='block')closeMenu();
+  else if($('picker').style.display==='flex')show('picker',false);
+  else if($('settings').style.display==='flex')show('settings',false);
+  else if($('preview').style.display==='flex')closePreview();
+  else if($('detail').style.display==='flex')closeDetail();
+  else if($('add').style.display==='flex')show('add',false);
+  else if($('app').style.display==='block'&&screen==='search')go(prevScreen);
+  else if($('app').style.display==='block'&&screen==='list')go('home');
+});
+
+// ---- No zoom ----
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=','_','0'].includes(e.key))e.preventDefault()});
+
+// ---- Back online / offline ----
+async function syncOnline(){
+  if(!user)return;
+  if(store.get('bk_sdirty')==='1')putSettings();
+  const r=await api('/rest/v1/books?select=*&order=created_at.asc',{quiet:true});
+  if(r.ok){books=normBooks(r.data||[]);booksLoaded=true;renderAll();toast('Back online')}
+}
+window.addEventListener('online',()=>{if(isOffline)tryReconnect()});
+window.addEventListener('offline',()=>{setOffline();if(user)toast('You are offline. Showing your saved books.')});
+if(!navigator.onLine)setOffline();
+
+// ---- Offline app + cover cache + automatic updates ----
+let baseVer;
+async function pageVer(){
+  try{
+    const r=await fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'});
+    if(!r.ok)return null;
+    const t=await r.text();let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h;
+  }catch(e){return null}
+}
+function applyUpdate(){
+  const last=+(sessionStorage.getItem('bk_reloaded')||0);
+  if(Date.now()-last<20000)return;
+  const busy=['forgot','reset','add','preview','picker'].some(id=>$(id).style.display==='flex')||$('a-pass').value!==''||$('r-new').value!=='';
+  if(busy){toast('A new version is ready. Reload the page to update.');return}
+  try{sessionStorage.setItem('bk_reloaded',String(Date.now()))}catch(e){}
+  location.reload();
+}
+async function checkUpdate(){
+  if(navigator.serviceWorker){navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}
+  const v=await pageVer();if(v==null)return;
+  if(baseVer===null||(baseVer!==undefined&&v!==baseVer))applyUpdate();
+  else if(baseVer===undefined)baseVer=v;
+}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  const hadCtl=!!navigator.serviceWorker.controller;
+  window.addEventListener('load',async()=>{
+    try{await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})}catch(e){}
+    baseVer=await pageVer();
+  });
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl)applyUpdate()});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+  window.addEventListener('online',checkUpdate);
+  setInterval(()=>{if(document.visibilityState==='visible')checkUpdate()},10*60*1000);
+}
 
 // ---- Start: password-recovery link, then saved session ----
 (async()=>{
@@ -410,9 +1099,15 @@ $('q').oninput=()=>{render();suggest('q','q-res',()=>'unread','q-panel')};$('fil
     history.replaceState(null,'',location.pathname+location.search);
     if(recoveryToken){show('auth',false);show('reset',true);return}
   }
-  if(store.get('bk_refresh')&&await refresh()){
-    const r=await fetch(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,Authorization:'Bearer '+store.get('bk_access')}});
-    if(r.ok){await enter(await r.json());return}
+  if(store.get('bk_refresh')){
+    const ok=await refresh();
+    let failed=false;
+    if(ok){
+      try{const r=await fetch(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,Authorization:'Bearer '+store.get('bk_access')}});
+        if(r.ok){await enter(await r.json());return}}catch(e){failed=true}
+    }
+    const cu=cachedUser();
+    if(cu&&(netFail||failed||!navigator.onLine)){setOffline();await enter(cu,true);return}
   }
 })();
 </script>
