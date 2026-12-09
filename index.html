@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>My Bookshelf</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#fff;--bg2:#f5f4f0;--bg3:#eeede9;--t1:#1a1a18;--t2:#6b6a66;--t3:#a8a7a3;--b2:rgba(0,0,0,.3);--b3:rgba(0,0,0,.15);--r:8px;--rl:12px;
+--red-bg:#FCEBEB;--red-border:#F7C1C1;--red-text:#A32D2D;--green-bg:#EAF3DE;--green-border:#C0DD97;--green-text:#27500A;--wood:#8a5a34;--wood2:#6e4524}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1a;--bg2:#252523;--bg3:#2e2e2b;--t1:#f0efe9;--t2:#9e9d98;--t3:#5a5955;--b2:rgba(255,255,255,.3);--b3:rgba(255,255,255,.12);
+--red-bg:#2e1010;--red-border:#8b2020;--red-text:#f47272;--green-bg:#1a2e10;--green-border:#3B6D11;--green-text:#9fd870;--wood:#5c3b20;--wood2:#472d18}}
+html{background:var(--bg3)}
+body{min-height:100dvh;color:var(--t1);font-family:'DM Sans',sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,select{font-family:inherit}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:1rem}
+.card{background:var(--bg);border:.5px solid var(--b3);border-radius:var(--rl);padding:2.5rem 2rem;width:100%;max-width:380px;max-height:92dvh;overflow-y:auto}
+.card.wide{max-width:520px;padding:2rem}
+.card h1{font-family:'Playfair Display',serif;font-size:26px;margin-bottom:4px}
+.sub{font-size:13px;color:var(--t2);margin-bottom:1.5rem}
+.field{margin-bottom:14px}.field label{display:block;font-size:12px;font-weight:500;color:var(--t2);margin-bottom:5px}
+.field input,.field select{width:100%;padding:9px 13px;border:.5px solid var(--b2);border-radius:var(--r);background:var(--bg2);color:var(--t1);font-size:14px}
+.field input:focus,.field select:focus{outline:2px solid var(--t2);outline-offset:1px;background:var(--bg)}
+.btn{width:100%;padding:10px;background:var(--t1);color:var(--bg);border:none;border-radius:var(--r);font-size:14px;font-weight:500;cursor:pointer;margin-top:6px}
+.btn:disabled{opacity:.45;cursor:not-allowed}.btn.ghost{background:var(--bg2);color:var(--t1);border:.5px solid var(--b2)}.btn.danger{background:var(--red-bg);color:var(--red-text);border:.5px solid var(--red-border)}
+.link{text-align:center;margin-top:1rem;font-size:13px;color:var(--t2)}.link span{color:var(--t1);cursor:pointer;font-weight:500;text-decoration:underline}
+.msg{font-size:13px;border-radius:var(--r);padding:8px 12px;margin-bottom:14px;display:none;color:var(--red-text);background:var(--red-bg);border:.5px solid var(--red-border)}
+.msg.ok{color:var(--green-text);background:var(--green-bg);border-color:var(--green-border)}
+#app{display:none;max-width:900px;margin:0 auto;padding:2rem 1.25rem 4rem}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+header h1{font-family:'Playfair Display',serif;font-size:30px;letter-spacing:-.5px;flex:1}
+.pill{font-size:12px;color:var(--t2);background:var(--bg2);border:.5px solid var(--b3);border-radius:20px;padding:4px 12px;display:flex;gap:8px;align-items:center}
+.pill button{background:none;border:none;color:var(--t2);cursor:pointer;font-size:12px;text-decoration:underline}
+.tools{display:flex;gap:8px;margin:1.25rem 0;flex-wrap:wrap}
+.tools input,.tools select{padding:8px 13px;border:.5px solid var(--b2);border-radius:20px;background:var(--bg2);color:var(--t1);font-size:14px}
+.tools input{flex:1;min-width:160px}
+.tools .add{padding:8px 18px;border:none;border-radius:20px;background:var(--t1);color:var(--bg);font-weight:500;cursor:pointer;font-size:14px}
+.count{font-size:13px;color:var(--t2);margin-bottom:.75rem}
+.case{background:var(--wood2);padding:14px 14px 0;border-radius:6px;box-shadow:inset 0 0 0 3px var(--wood)}
+.shelf{display:flex;align-items:flex-end;gap:3px;min-height:170px;padding:0 6px;flex-wrap:nowrap;overflow-x:auto;border-bottom:14px solid var(--wood);margin-bottom:14px;scrollbar-width:thin}
+.spine{flex:0 0 auto;width:34px;border:none;border-radius:3px 3px 1px 1px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:6px 0;box-shadow:inset -3px 0 0 rgba(0,0,0,.2),inset 2px 0 0 rgba(255,255,255,.15)}
+.spine span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%}
+.spine:hover,.spine:focus-visible{transform:translateY(-6px);outline:2px solid #fff}
+.spine.reading{border-top:4px solid #f5c542}.spine.unread{opacity:.82}
+.empty{color:var(--t2);font-size:14px;padding:2rem 0;text-align:center}
+.legend{font-size:12px;color:var(--t2);margin-top:.75rem}
+
+/* book lookup */
+.lookup{display:flex;gap:8px;margin-bottom:10px}
+.lookup input{flex:1;padding:9px 13px;border:.5px solid var(--b2);border-radius:var(--r);background:var(--bg2);color:var(--t1);font-size:14px}
+.lookup button{padding:9px 16px;border:none;border-radius:var(--r);background:var(--t1);color:var(--bg);font-weight:500;cursor:pointer;font-size:14px}
+.results{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;max-height:260px;overflow-y:auto}
+.res{display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:8px;background:var(--bg2);border:.5px solid var(--b3);border-radius:var(--r);color:var(--t1);cursor:pointer}
+.res:hover,.res:focus-visible,.res.sel{outline:2px solid var(--t2);outline-offset:-1px}
+.res img,.ph{width:40px;height:58px;object-fit:cover;border-radius:3px;flex:0 0 auto;background:var(--bg3)}
+.ph{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--t3);text-align:center}
+.res b{display:block;font-size:14px;font-weight:500}.res small{font-size:12px;color:var(--t2)}
+.note{font-size:12px;color:var(--t2);margin:0 0 10px}
+.addpanel{background:var(--bg);border:.5px solid var(--b3);border-radius:var(--rl);padding:10px;margin-bottom:1rem}
+.addpanel .results{margin-bottom:0}
+.addpanel h2{font-size:12px;font-weight:500;color:var(--t2);margin:0 0 8px}
+.divider{font-size:12px;color:var(--t2);margin:4px 0 12px;text-align:center}
+
+/* detail */
+.dhead{display:flex;gap:16px;margin-bottom:14px}
+.dcover{width:120px;height:178px;object-fit:cover;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.35);flex:0 0 auto;background:var(--bg3)}
+.dcover.none{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--t3);text-align:center;padding:8px}
+.dhead h1{font-size:22px!important}
+.stars{font-size:13px;color:var(--t2);margin-top:6px}
+.info{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;margin-bottom:14px}
+.info dt{color:var(--t2)}.info dd{word-break:break-word}
+.desc{font-size:13px;line-height:1.55;color:var(--t1);margin-bottom:14px;white-space:pre-line}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+.chips span{font-size:11px;background:var(--bg2);border:.5px solid var(--b3);border-radius:20px;padding:3px 10px;color:var(--t2)}
+.ol{display:inline-block;font-size:13px;color:var(--t1);margin-bottom:12px}
+.loading{font-size:13px;color:var(--t2);margin-bottom:14px}
+@media(max-width:640px){input,select{font-size:16px!important}#app{padding:1rem 1rem 4rem}header h1{font-size:24px}.dcover{width:96px;height:142px}}
+</style>
+</head>
+<body>
+
+<!-- SIGN IN / CREATE ACCOUNT -->
+<div class="overlay" id="auth" style="display:flex"><div class="card">
+  <h1>My Bookshelf</h1>
+  <p class="sub" id="auth-sub">Sign in to see your books</p>
+  <div class="msg" id="auth-msg"></div>
+  <div class="field"><label for="a-email">Email</label><input type="email" id="a-email" placeholder="you@example.com" autocomplete="email"></div>
+  <div class="field" id="f-user" style="display:none"><label for="a-user">Username</label><input type="text" id="a-user" placeholder="e.g. mama_jones" autocomplete="username"></div>
+  <div class="field"><label for="a-pass">Password</label><input type="password" id="a-pass" placeholder="Your password" autocomplete="current-password"></div>
+  <div style="text-align:right;margin:-8px 0 12px" id="f-forgot"><span id="open-forgot" style="font-size:12px;color:var(--t2);cursor:pointer;text-decoration:underline">Forgot password?</span></div>
+  <button class="btn" id="a-btn">Sign in</button>
+  <div class="link" id="a-toggle">No account? <span>Create one</span></div>
+</div></div>
+
+<!-- FORGOT PASSWORD -->
+<div class="overlay" id="forgot"><div class="card">
+  <h1>Reset Password</h1><p class="sub">Enter your account email and we'll send you a reset link.</p>
+  <div class="msg" id="forgot-msg"></div>
+  <div class="field"><label for="f-email">Email</label><input type="email" id="f-email" autocomplete="email"></div>
+  <button class="btn" id="forgot-btn">Send reset link</button>
+  <div class="link"><span id="close-forgot">Back to sign in</span></div>
+</div></div>
+
+<!-- SET NEW PASSWORD -->
+<div class="overlay" id="reset"><div class="card">
+  <h1>Set New Password</h1><p class="sub">Choose a new password for your account.</p>
+  <div class="msg" id="reset-msg"></div>
+  <div class="field"><label for="r-new">New password</label><input type="password" id="r-new" autocomplete="new-password"></div>
+  <div class="field"><label for="r-conf">Confirm password</label><input type="password" id="r-conf" autocomplete="new-password"></div>
+  <button class="btn" id="reset-btn">Update password</button>
+</div></div>
+
+<!-- ADD BOOK -->
+<div class="overlay" id="add"><div class="card wide">
+  <h1>Add a book</h1><p class="sub">Start typing a title or author, then tap your book to add it.</p>
+  <div class="msg" id="add-msg"></div>
+  <div class="field"><label for="b-status">Add it as</label><select id="b-status"><option value="unread">Not read yet</option><option value="reading">Reading</option><option value="finished">Finished</option></select></div>
+  <div class="lookup"><input id="s-q" type="search" placeholder="Type a book title or author's name" aria-label="Search for a book" autocomplete="off"></div>
+  <div class="results" id="s-res" aria-live="polite"></div>
+  <div class="link" style="margin:0 0 10px"><span id="open-manual">Can't find it? Enter it yourself</span></div>
+  <div id="manual" style="display:none">
+    <div class="field"><label for="b-title">Title</label><input id="b-title" maxlength="120"></div>
+    <div class="field"><label for="b-author">Author</label><input id="b-author" maxlength="80"></div>
+    <div class="field"><label for="b-genre">Genre (optional)</label><input id="b-genre" maxlength="40" placeholder="e.g. Mystery"></div>
+    <button class="btn" id="add-save">Add to shelf</button>
+  </div>
+  <button class="btn ghost" id="add-cancel">Close</button>
+</div></div>
+
+<!-- BOOK DETAIL -->
+<div class="overlay" id="detail"><div class="card wide">
+  <div class="dhead">
+    <div id="d-cover"></div>
+    <div style="flex:1;min-width:0">
+      <h1 id="d-title" style="font-size:22px"></h1><p class="sub" id="d-meta" style="margin-bottom:0"></p>
+      <div class="stars" id="d-stars"></div>
+    </div>
+  </div>
+  <div class="msg" id="d-msg"></div>
+  <div id="d-info"></div>
+  <div class="field"><label for="d-status">Reading status</label><select id="d-status"><option value="unread">Not read yet</option><option value="reading">Reading</option><option value="finished">Finished</option></select></div>
+  <button class="btn danger" id="d-remove">Remove from shelf</button>
+  <button class="btn ghost" id="d-close">Close</button>
+</div></div>
+
+<main id="app">
+  <header><h1>My Bookshelf</h1>
+    <div class="pill"><span id="who"></span><button id="signout">Sign out</button></div></header>
+  <p class="sub" style="margin-bottom:0">The books you own, all in one place</p>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search your shelf, or type a title or author to add a book" aria-label="Search your shelf or add a book" autocomplete="off">
+    <select id="filter" aria-label="Filter by status"><option value="">All books</option><option value="unread">Not read yet</option><option value="reading">Reading</option><option value="finished">Finished</option></select>
+    <button class="add" id="open-add">Add manually</button>
+  </div>
+  <div class="addpanel" id="q-panel" style="display:none"><h2>Add to your shelf</h2><div class="results" id="q-res" aria-live="polite"></div></div>
+  <div class="count" id="count"></div>
+  <div class="case" id="case"></div>
+  <p class="legend">Select a spine to see the book's details and cover, change its status, or remove it. A yellow top means you're reading it; faded spines haven't been read yet.</p>
+</main>
+
+<script>
+// Paste your own Supabase project's values here (Project Settings > API Keys).
+const SB_URL='https://unbqqbgsodhhywxlygfu.supabase.co';
+const SB_KEY='sb_publishable_2BQ2SamvwywGm5a8pdJQfw_1jpFWznA';
+const $=id=>document.getElementById(id);
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+let signUp=false,books=[],user=null,openId=null,recoveryToken=null;
+
+function show(id,on){$(id).style.display=on?'flex':'none'}
+function msg(id,t,ok){const e=$(id);e.textContent=t;e.className='msg'+(ok?' ok':'');e.style.display=t?'block':'none'}
+function errText(d,f){return (d&&(d.error_description||d.msg||d.message))||f}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+// ---- Auth (same endpoints as the Line Dance Tracker) ----
+async function authCall(path,body,token,method){
+  const r=await fetch(SB_URL+'/auth/v1/'+path,{method:method||'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  return {ok:r.ok,data:d};
+}
+function saveSession(d){store.set('bk_access',d.access_token);if(d.refresh_token)store.set('bk_refresh',d.refresh_token)}
+async function refresh(){
+  const rt=store.get('bk_refresh');if(!rt)return false;
+  try{const r=await authCall('token?grant_type=refresh_token',{refresh_token:rt});
+    if(r.ok&&r.data.access_token){saveSession(r.data);return true}}catch(e){}
+  return false;
+}
+function expMs(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp*1000}catch(e){return 0}}
+async function api(path,opt={},retried){
+  let t=store.get('bk_access');
+  if(t&&expMs(t)-Date.now()<60000&&!retried&&await refresh())t=store.get('bk_access');
+  const r=await fetch(SB_URL+path,{method:opt.method||'GET',headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',Prefer:opt.prefer||''},body:opt.body});
+  if(r.status===401&&!retried&&await refresh())return api(path,opt,true);
+  const text=await r.text();let data=null;try{data=text?JSON.parse(text):null}catch(e){}
+  return {ok:r.ok,status:r.status,data};
+}
+function setMode(su){
+  signUp=su;
+  $('auth-sub').textContent=su?'Create an account to start your shelf':'Sign in to see your books';
+  $('a-btn').textContent=su?'Create account':'Sign in';
+  $('a-toggle').innerHTML=su?'Already have an account? <span>Sign in</span>':'No account? <span>Create one</span>';
+  $('f-user').style.display=su?'block':'none';$('f-forgot').style.display=su?'none':'block';
+  $('a-pass').autocomplete=su?'new-password':'current-password';msg('auth-msg','');
+}
+async function submitAuth(){
+  const email=$('a-email').value.trim(),pw=$('a-pass').value,name=$('a-user').value.trim().toLowerCase();
+  if(!email||!pw||(signUp&&!name))return msg('auth-msg',signUp?'Enter an email, username, and password.':'Enter your email and password.');
+  if(signUp&&!/^[a-z0-9_]+$/.test(name))return msg('auth-msg','Username can only contain letters, numbers, and underscores.');
+  const b=$('a-btn');b.disabled=true;msg('auth-msg','');
+  try{
+    const r=signUp?await authCall('signup',{email,password:pw,data:{username:name}}):await authCall('token?grant_type=password',{email,password:pw});
+    if(!r.ok)throw new Error(errText(r.data,signUp?'Sign up failed.':'Wrong email or password.'));
+    if(!r.data.access_token){msg('auth-msg','Account created. Check your email to verify it, then sign in.',true);return}
+    saveSession(r.data);await enter(r.data.user);
+  }catch(e){msg('auth-msg',e.message)}finally{b.disabled=false}
+}
+async function enter(u){
+  user=u;const name=(u.user_metadata&&u.user_metadata.username)||u.email;
+  $('who').textContent=name;show('auth',false);$('app').style.display='block';
+  const r=await api('/rest/v1/books?select=*&order=created_at.asc');
+  if(r.ok)books=r.data||[];else $('count').textContent='Could not load your books. Check that the books table exists.';
+  render();
+}
+function signOut(){store.del('bk_access');store.del('bk_refresh');user=null;books=[];$('app').style.display='none';$('a-pass').value='';show('auth',true)}
+
+// Forgot / reset password
+async function sendReset(){
+  const email=$('f-email').value.trim();if(!email)return msg('forgot-msg','Enter your email address.');
+  const b=$('forgot-btn');b.disabled=true;
+  try{const r=await fetch(SB_URL+'/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email})});
+    if(!r.ok)throw new Error(errText(await r.json().catch(()=>({})),'Could not send reset email.'));
+    msg('forgot-msg','Check your email for a link to reset your password.',true);
+  }catch(e){msg('forgot-msg',e.message)}finally{b.disabled=false}
+}
+async function setNewPassword(){
+  const p=$('r-new').value;
+  if(p.length<6)return msg('reset-msg','Password must be at least 6 characters.');
+  if(p!==$('r-conf').value)return msg('reset-msg','Passwords do not match.');
+  const r=await authCall('user',{password:p},recoveryToken,'PUT');
+  if(!r.ok)return msg('reset-msg',errText(r.data,'Could not update password.'));
+  recoveryToken=null;show('reset',false);show('auth',true);$('auth-sub').textContent='Password updated. Sign in with your new password.';
+}
+
+// ---- Open Library (free, no API key) ----
+const OL='https://openlibrary.org';
+const FIELDS='key,title,author_name,first_publish_year,cover_i,subject,number_of_pages_median,isbn,publisher,language,ratings_average,ratings_count,edition_count,first_sentence';
+const LANGS={eng:'English',spa:'Spanish',fre:'French',ger:'German',ita:'Italian',por:'Portuguese',rus:'Russian',jpn:'Japanese',chi:'Chinese',dut:'Dutch',lat:'Latin',swe:'Swedish',pol:'Polish',gre:'Greek',ara:'Arabic',heb:'Hebrew',kor:'Korean'};
+function coverUrl(id,size){return id?`https://covers.openlibrary.org/b/id/${id}-${size}.jpg`:''}
+async function olSearch(params,limit){
+  const u=new URLSearchParams({...params,limit:String(limit),fields:FIELDS});
+  const r=await fetch(OL+'/search.json?'+u);
+  if(!r.ok)throw new Error('Search failed');
+  return (await r.json()).docs||[];
+}
+function descText(d){if(!d)return '';const v=typeof d==='string'?d:d.value||'';return v.split(/\r?\n\r?\n---|\r?\n-{3,}|\(\[source\]/)[0].replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').trim()}
+
+// ---- Suggestions (search as you type) ----
+const sTimers={},sSeqs={};
+function onShelf(d){const t=norm(d.title),a=norm((d.author_name||[])[0]);return books.some(b=>norm(b.title)===t&&norm(b.author)===a)}
+function suggest(inputId,boxId,statusFn,panelId){
+  clearTimeout(sTimers[boxId]);
+  const q=$(inputId).value.trim(),box=$(boxId),panel=panelId?$(panelId):null;
+  if(q.length<2){sSeqs[boxId]=(sSeqs[boxId]||0)+1;box.textContent='';if(panel)panel.style.display='none';return}
+  sTimers[boxId]=setTimeout(async()=>{
+    const seq=sSeqs[boxId]=(sSeqs[boxId]||0)+1;
+    if(panel)panel.style.display='block';
+    box.textContent='';box.appendChild(el('p','note','Searching online...'));
+    try{
+      const docs=(await olSearch({q},10)).filter(d=>!onShelf(d)).slice(0,8);
+      if(seq!==sSeqs[boxId])return;
+      box.textContent='';
+      if(!docs.length){box.appendChild(el('p','note','No new matches online. Try another spelling, or use Add manually.'));return}
+      docs.forEach(d=>{
+        const b=el('button','res');b.type='button';
+        if(d.cover_i){const i=el('img');i.src=coverUrl(d.cover_i,'S');i.alt='';i.loading='lazy';b.appendChild(i)}else b.appendChild(el('div','ph','No cover'));
+        const t=el('div');t.appendChild(el('b','',d.title||'Untitled'));
+        t.appendChild(el('small','',[(d.author_name||[])[0],d.first_publish_year].filter(Boolean).join(', ')+' \u2022 Tap to add'));
+        b.appendChild(t);
+        b.onclick=async()=>{
+          b.disabled=true;
+          const ok=await addBookData((d.title||'').slice(0,120),((d.author_name||[])[0]||'Unknown author').slice(0,80),((d.subject||[]).find(x=>x.length<=40&&!/[:,]/.test(x))||'').slice(0,40),statusFn());
+          if(!ok)b.disabled=false;
+        };
+        box.appendChild(b);
+      });
+    }catch(e){if(seq===sSeqs[boxId]){box.textContent='';box.appendChild(el('p','note','Could not reach the book search right now.'))}}
+  },300);
+}
+
+// ---- Shelf ----
+const COLORS=['#7a2e2e','#2e5a7a','#3f6b3a','#6b4a8a','#a8672a','#2f6d6a','#8a3a5c','#4a4f7a','#5c5c3a','#7a3d1f'];
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+function render(){
+  const q=$('q').value.trim().toLowerCase(),f=$('filter').value;
+  const list=books.filter(b=>(!f||b.status===f)&&(!q||[b.title,b.author,b.genre].join(' ').toLowerCase().includes(q)));
+  $('count').textContent=books.length?`${list.length} of ${books.length} book${books.length===1?'':'s'}`:'';
+  const c=$('case');c.textContent='';
+  if(!list.length){const e=document.createElement('p');e.className='empty';e.style.color='#e8d9c6';
+    e.textContent=books.length?'No books match your search.':'Your shelf is empty. Add your first book to get started.';c.appendChild(e);return}
+  const per=Math.max(6,Math.floor((Math.min(window.innerWidth,900)-90)/37));
+  for(let i=0;i<list.length;i+=per){
+    const sh=document.createElement('div');sh.className='shelf';
+    list.slice(i,i+per).forEach(b=>{
+      const h=hash(b.title+b.author);const s=document.createElement('button');
+      s.className='spine '+b.status;s.style.background=COLORS[h%COLORS.length];s.style.height=(110+(h>>3)%56)+'px';
+      s.title=b.title+' by '+b.author;s.setAttribute('aria-label',s.title);
+      const t=document.createElement('span');t.textContent=b.title;s.appendChild(t);
+      s.onclick=()=>openDetail(b.id);sh.appendChild(s)});
+    c.appendChild(sh);
+  }
+}
+
+// ---- Book detail with cover + full info ----
+const infoCache={};
+function norm(s){return (s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+async function fetchInfo(b){
+  const key=b.id;if(infoCache[key])return infoCache[key];
+  let docs=await olSearch({title:b.title,author:b.author},5);
+  if(!docs.length)docs=await olSearch({q:b.title+' '+b.author},5);
+  const nt=norm(b.title);
+  const doc=docs.find(d=>norm(d.title)===nt&&d.cover_i)||docs.find(d=>norm(d.title)===nt)||docs.find(d=>d.cover_i)||docs[0];
+  if(!doc)return (infoCache[key]={none:true});
+  let desc='';
+  try{const r=await fetch(OL+doc.key+'.json');if(r.ok){const w=await r.json();desc=descText(w.description)}}catch(e){}
+  return (infoCache[key]={doc,desc});
+}
+function renderInfo(b,info){
+  const cv=$('d-cover');cv.textContent='';
+  const box=$('d-info');box.textContent='';
+  const stars=$('d-stars');stars.textContent='';
+  if(!info||info.none){
+    cv.appendChild(el('div','dcover none','No cover found'));
+    box.appendChild(el('p','note','No extra details were found for this book online.'));return;
+  }
+  const d=info.doc;
+  if(d.cover_i){const i=el('img','dcover');i.src=coverUrl(d.cover_i,'L');i.alt='Cover of '+b.title;cv.appendChild(i)}
+  else cv.appendChild(el('div','dcover none','No cover found'));
+  if(d.ratings_average){stars.textContent='★ '+d.ratings_average.toFixed(1)+' / 5'+(d.ratings_count?' ('+d.ratings_count.toLocaleString()+' ratings)':'')}
+  if(info.desc)box.appendChild(el('p','desc',info.desc));
+  else if(d.first_sentence&&d.first_sentence.length)box.appendChild(el('p','desc','"'+d.first_sentence[0]+'"'));
+  const rows=[
+    ['Authors',(d.author_name||[]).join(', ')],
+    ['First published',d.first_publish_year],
+    ['Pages',d.number_of_pages_median],
+    ['Editions',d.edition_count],
+    ['Publisher',(d.publisher||[]).slice(0,3).join(', ')],
+    ['Languages',(d.language||[]).slice(0,5).map(l=>LANGS[l]||l).join(', ')],
+    ['ISBN',(d.isbn||[]).find(x=>x.length===13)||(d.isbn||[])[0]]
+  ].filter(r=>r[1]);
+  if(rows.length){const dl=el('dl','info');rows.forEach(r=>{dl.appendChild(el('dt','',r[0]));dl.appendChild(el('dd','',String(r[1])))});box.appendChild(dl)}
+  const subs=(d.subject||[]).filter(s=>s.length<=32).slice(0,10);
+  if(subs.length){const c=el('div','chips');subs.forEach(s=>c.appendChild(el('span','',s)));box.appendChild(c)}
+  const a=el('a','ol','View on Open Library');a.href=OL+d.key;a.target='_blank';a.rel='noopener noreferrer';box.appendChild(a);
+}
+async function openDetail(id){
+  const b=books.find(x=>x.id===id);if(!b)return;openId=id;
+  $('d-title').textContent=b.title;$('d-meta').textContent=b.author+(b.genre?', '+b.genre:'');
+  $('d-status').value=b.status;msg('d-msg','');
+  $('d-cover').textContent='';$('d-cover').appendChild(el('div','dcover none','Loading...'));
+  $('d-stars').textContent='';$('d-info').textContent='';$('d-info').appendChild(el('p','loading','Looking up book details...'));
+  show('detail',true);
+  try{const info=await fetchInfo(b);if(openId===id)renderInfo(b,info)}
+  catch(e){if(openId===id){$('d-cover').textContent='';$('d-cover').appendChild(el('div','dcover none','No cover'));$('d-info').textContent='';$('d-info').appendChild(el('p','note','Could not load book details right now.'))}}
+}
+async function addBookData(title,author,genre,status){
+  if(!title||!author){msg('add-msg','Enter a title and an author.');return false}
+  msg('add-msg','');
+  const r=await api('/rest/v1/books',{method:'POST',prefer:'return=representation',body:JSON.stringify({title,author,genre,status})});
+  if(!r.ok){msg('add-msg','Could not save the book. Please try again.');return false}
+  books.push(r.data[0]);
+  ['b-title','b-author','b-genre','s-q','q'].forEach(i=>$(i).value='');$('s-res').textContent='';$('q-res').textContent='';$('q-panel').style.display='none';
+  show('add',false);render();return true;
+}
+async function addBook(){
+  const btn=$('add-save');btn.disabled=true;
+  await addBookData($('b-title').value.trim(),$('b-author').value.trim(),$('b-genre').value.trim(),$('b-status').value);
+  btn.disabled=false;
+}
+
+// ---- Wire up ----
+$('a-toggle').onclick=()=>setMode(!signUp);$('a-btn').onclick=submitAuth;
+$('a-pass').onkeydown=e=>{if(e.key==='Enter')submitAuth()};
+$('open-forgot').onclick=()=>{$('f-email').value=$('a-email').value;msg('forgot-msg','');show('auth',false);show('forgot',true)};
+$('close-forgot').onclick=()=>{show('forgot',false);show('auth',true)};
+$('forgot-btn').onclick=sendReset;$('reset-btn').onclick=setNewPassword;
+$('signout').onclick=()=>{if(confirm('Sign out?'))signOut()};
+$('open-add').onclick=()=>{msg('add-msg','');$('manual').style.display='block';show('add',true);$('b-title').focus()};
+$('open-manual').onclick=()=>{$('manual').style.display='block';$('b-title').focus()};
+$('add-cancel').onclick=()=>show('add',false);$('add-save').onclick=addBook;
+$('s-q').oninput=()=>suggest('s-q','s-res',()=>$('b-status').value);
+$('d-close').onclick=()=>{openId=null;show('detail',false)};
+$('d-status').onchange=async()=>{
+  const b=books.find(x=>x.id===openId),old=b.status;b.status=$('d-status').value;render();
+  const r=await api('/rest/v1/books?id=eq.'+encodeURIComponent(openId),{method:'PATCH',prefer:'return=minimal',body:JSON.stringify({status:b.status})});
+  if(!r.ok){b.status=old;$('d-status').value=old;render();msg('d-msg','Could not update the status.')}
+};
+$('d-remove').onclick=async()=>{
+  if(!confirm('Remove this book from your shelf?'))return;
+  const r=await api('/rest/v1/books?id=eq.'+encodeURIComponent(openId),{method:'DELETE',prefer:'return=minimal'});
+  if(!r.ok)return msg('d-msg','Could not remove the book.');
+  books=books.filter(x=>x.id!==openId);openId=null;show('detail',false);render();
+};
+$('q').oninput=()=>{render();suggest('q','q-res',()=>'unread','q-panel')};$('filter').onchange=render;addEventListener('resize',render);
+
+// ---- Start: password-recovery link, then saved session ----
+(async()=>{
+  const h=location.hash;
+  if(h.includes('type=recovery')){
+    recoveryToken=new URLSearchParams(h.slice(1)).get('access_token');
+    history.replaceState(null,'',location.pathname+location.search);
+    if(recoveryToken){show('auth',false);show('reset',true);return}
+  }
+  if(store.get('bk_refresh')&&await refresh()){
+    const r=await fetch(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,Authorization:'Bearer '+store.get('bk_access')}});
+    if(r.ok){await enter(await r.json());return}
+  }
+})();
+</script>
+</body>
+</html>
